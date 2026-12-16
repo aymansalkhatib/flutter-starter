@@ -1,14 +1,12 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Network -->
-    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- The API client needs network access in release builds too. -->
+    <uses-permission android:name="android.permission.INTERNET"/>
 
-    <!-- Storage permissions for screenshot saving -->
-    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
-
+    <!-- allowBackup=false: cached user data and encrypted values stay on the
+         device (keystore keys cannot be restored elsewhere anyway). -->
     <application
-        android:label="flutter starter"
+        android:allowBackup="false"
+        android:label="@string/app_name"
         android:name="${applicationName}"
         android:icon="@mipmap/ic_launcher">
         <activity

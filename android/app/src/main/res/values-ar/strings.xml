@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Launcher name. Keep in sync with `appTitle` in lib/core/l10n/arb/app_ar.arb. -->
+    <string name="app_name">فلاتر ستارتر</string>
+</resources>
