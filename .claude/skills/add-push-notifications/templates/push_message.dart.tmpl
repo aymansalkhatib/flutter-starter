@@ -1,0 +1,25 @@
+import 'dart:convert';
+
+/// A push notification as the app sees it. `data['route']`, when present,
+/// is the in-app location to open on tap (for example `/products/3`).
+final class PushMessage {
+  const PushMessage({this.title, this.body, this.data = const {}});
+
+  /// Rebuilds a message from a local notification payload ([toPayload]).
+  factory PushMessage.fromPayload(String? payload) {
+    if (payload == null || payload.isEmpty) return const PushMessage();
+    final decoded = jsonDecode(payload);
+    if (decoded is! Map<String, dynamic>) return const PushMessage();
+    return PushMessage(
+      data: decoded.map((key, value) => MapEntry(key, '$value')),
+    );
+  }
+
+  final String? title;
+  final String? body;
+  final Map<String, String> data;
+
+  String? get route => data['route'];
+
+  String toPayload() => jsonEncode(data);
+}

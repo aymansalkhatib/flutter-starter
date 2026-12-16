@@ -1,0 +1,59 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/core/session/session_manager.dart';
+import 'package:{{package}}/core/session/session_tokens.dart';
+import 'package:{{package}}/features/auth/data/datasources/google_auth_remote_data_source.dart';
+import 'package:{{package}}/features/auth/data/datasources/google_identity_remote_data_source.dart';
+import 'package:{{package}}/features/auth/data/models/auth_tokens_model.dart';
+import 'package:{{package}}/features/auth/data/repositories/google_auth_repository_impl.dart';
+
+class MockIdentity extends Mock implements GoogleIdentityRemoteDataSource {}
+
+class MockRemote extends Mock implements GoogleAuthRemoteDataSource {}
+
+class MockSession extends Mock implements SessionManager {}
+
+void main() {
+  late MockIdentity identity;
+  late MockRemote remote;
+  late MockSession session;
+  late GoogleAuthRepositoryImpl repository;
+
+  setUpAll(() => registerFallbackValue(const SessionTokens(accessToken: '')));
+
+  setUp(() {
+    identity = MockIdentity();
+    remote = MockRemote();
+    session = MockSession();
+    repository = GoogleAuthRepositoryImpl(
+      identity: identity,
+      remote: remote,
+      session: session,
+    );
+    when(() => session.start(any())).thenAnswer((_) async {});
+  });
+
+  test('a cancelled picker is not an error and starts nothing', () async {
+    when(() => identity.requestIdToken()).thenAnswer((_) async => null);
+
+    final result = await repository.signIn();
+
+    expect(result, const Ok(false));
+    verifyNever(() => remote.signIn(any()));
+  });
+
+  test('exchanges the ID token and starts the session', () async {
+    when(() => identity.requestIdToken()).thenAnswer((_) async => 'id-token');
+    when(() => remote.signIn('id-token')).thenAnswer(
+      (_) async => const AuthTokensModel(accessToken: 'a', refreshToken: 'r'),
+    );
+
+    final result = await repository.signIn();
+
+    expect(result, const Ok(true));
+    verify(
+      () => session.start(const SessionTokens(accessToken: 'a', refreshToken: 'r')),
+    ).called(1);
+  });
+}

@@ -1,0 +1,17 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:{{package}}/core/bloc/view_status.dart';
+import 'package:{{package}}/core/domain/failure.dart';
+
+part 'verify_otp_state.freezed.dart';
+
+@freezed
+abstract class VerifyOtpState with _$VerifyOtpState {
+  const factory VerifyOtpState({
+    @Default(ViewStatus.initial) ViewStatus verifyStatus,
+    @Default(ViewStatus.initial) ViewStatus resendStatus,
+
+    /// 0 when a new code may be requested.
+    @Default(0) int secondsUntilResend,
+    Failure? failure,
+  }) = _VerifyOtpState;
+}

@@ -1,0 +1,14 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:{{package}}/core/l10n/l10n.dart';
+
+class PhoneSignInAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const PhoneSignInAppBar({super.key});
+
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+
+  @override
+  Widget build(BuildContext context) {
+    return AppBar(title: Text(context.l10n.phoneSignInTitle));
+  }
+}

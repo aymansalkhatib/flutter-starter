@@ -1,0 +1,26 @@
+import 'package:{{package}}/core/network/api_client.dart';
+import 'package:{{package}}/features/auth/data/models/auth_tokens_model.dart';
+
+/// Exchanges a Google ID token for this app's session tokens.
+abstract interface class GoogleAuthRemoteDataSource {
+  Future<AuthTokensModel> signIn(String idToken);
+}
+
+class GoogleAuthRemoteDataSourceImpl implements GoogleAuthRemoteDataSource {
+  const GoogleAuthRemoteDataSourceImpl(this._api);
+
+  final PublicApiClient _api;
+
+  // TODO(scaffold): the backend endpoint that verifies the Google ID token
+  // (audience = GOOGLE_SERVER_CLIENT_ID) and returns the session tokens.
+  static const String _googleSignInPath = '/auth/google';
+
+  @override
+  Future<AuthTokensModel> signIn(String idToken) async {
+    final json = await _api.post<Map<String, dynamic>>(
+      _googleSignInPath,
+      body: {'idToken': idToken},
+    );
+    return AuthTokensModel.fromJson(json);
+  }
+}

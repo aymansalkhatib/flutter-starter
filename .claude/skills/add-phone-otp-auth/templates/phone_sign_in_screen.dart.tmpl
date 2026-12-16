@@ -1,0 +1,22 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:{{package}}/core/di/service_locator.dart';
+import 'package:{{package}}/features/auth/presentation/phone_sign_in/cubit/phone_sign_in_cubit.dart';
+import 'package:{{package}}/features/auth/presentation/phone_sign_in/widgets/phone_sign_in_app_bar.dart';
+import 'package:{{package}}/features/auth/presentation/phone_sign_in/widgets/phone_sign_in_body.dart';
+import 'package:{{package}}/features/auth/presentation/phone_sign_in/widgets/phone_sign_in_listener.dart';
+
+/// Route: `PhoneSignInRoute` (`/phone-sign-in`), guest only.
+class PhoneSignInScreen extends StatelessWidget {
+  const PhoneSignInScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocProvider(
+      create: (_) => sl<PhoneSignInCubit>(),
+      child: const PhoneSignInListener(
+        child: Scaffold(appBar: PhoneSignInAppBar(), body: PhoneSignInBody()),
+      ),
+    );
+  }
+}

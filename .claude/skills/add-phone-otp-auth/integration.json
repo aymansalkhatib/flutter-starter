@@ -1,0 +1,119 @@
+{
+  "id": "phone-otp-auth",
+  "title": "Phone number sign-in with a one-time code (OTP)",
+  "files": {
+    "templates/phone_auth_repository.dart.tmpl": "lib/features/auth/domain/repositories/phone_auth_repository.dart",
+    "templates/request_otp_use_case.dart.tmpl": "lib/features/auth/domain/usecases/request_otp_use_case.dart",
+    "templates/verify_otp_use_case.dart.tmpl": "lib/features/auth/domain/usecases/verify_otp_use_case.dart",
+    "templates/phone_auth_remote_data_source.dart.tmpl": "lib/features/auth/data/datasources/phone_auth_remote_data_source.dart",
+    "templates/phone_auth_repository_impl.dart.tmpl": "lib/features/auth/data/repositories/phone_auth_repository_impl.dart",
+    "templates/phone_sign_in_state.dart.tmpl": "lib/features/auth/presentation/phone_sign_in/cubit/phone_sign_in_state.dart",
+    "templates/phone_sign_in_cubit.dart.tmpl": "lib/features/auth/presentation/phone_sign_in/cubit/phone_sign_in_cubit.dart",
+    "templates/phone_sign_in_screen.dart.tmpl": "lib/features/auth/presentation/phone_sign_in/phone_sign_in_screen.dart",
+    "templates/phone_sign_in_app_bar.dart.tmpl": "lib/features/auth/presentation/phone_sign_in/widgets/phone_sign_in_app_bar.dart",
+    "templates/phone_sign_in_listener.dart.tmpl": "lib/features/auth/presentation/phone_sign_in/widgets/phone_sign_in_listener.dart",
+    "templates/phone_sign_in_body.dart.tmpl": "lib/features/auth/presentation/phone_sign_in/widgets/phone_sign_in_body.dart",
+    "templates/phone_sign_in_header.dart.tmpl": "lib/features/auth/presentation/phone_sign_in/widgets/phone_sign_in_header.dart",
+    "templates/phone_sign_in_form.dart.tmpl": "lib/features/auth/presentation/phone_sign_in/widgets/phone_sign_in_form.dart",
+    "templates/phone_sign_in_submit_button.dart.tmpl": "lib/features/auth/presentation/phone_sign_in/widgets/phone_sign_in_submit_button.dart",
+    "templates/verify_otp_state.dart.tmpl": "lib/features/auth/presentation/verify_otp/cubit/verify_otp_state.dart",
+    "templates/verify_otp_cubit.dart.tmpl": "lib/features/auth/presentation/verify_otp/cubit/verify_otp_cubit.dart",
+    "templates/verify_otp_screen.dart.tmpl": "lib/features/auth/presentation/verify_otp/verify_otp_screen.dart",
+    "templates/verify_otp_app_bar.dart.tmpl": "lib/features/auth/presentation/verify_otp/widgets/verify_otp_app_bar.dart",
+    "templates/verify_otp_listener.dart.tmpl": "lib/features/auth/presentation/verify_otp/widgets/verify_otp_listener.dart",
+    "templates/verify_otp_body.dart.tmpl": "lib/features/auth/presentation/verify_otp/widgets/verify_otp_body.dart",
+    "templates/verify_otp_header.dart.tmpl": "lib/features/auth/presentation/verify_otp/widgets/verify_otp_header.dart",
+    "templates/verify_otp_code_field.dart.tmpl": "lib/features/auth/presentation/verify_otp/widgets/verify_otp_code_field.dart",
+    "templates/verify_otp_resend_button.dart.tmpl": "lib/features/auth/presentation/verify_otp/widgets/verify_otp_resend_button.dart",
+    "templates/sign_in_phone_button.dart.tmpl": "lib/features/auth/presentation/sign_in/widgets/sign_in_phone_button.dart",
+    "templates/verify_otp_cubit_test.dart.tmpl": "test/features/auth/presentation/verify_otp/cubit/verify_otp_cubit_test.dart"
+  },
+  "edits": [
+    {
+      "file": "lib/features/auth/di/auth_dependencies.dart",
+      "beforeLastBrace": [
+        "  // Phone sign-in (make integrate name=phone-otp-auth)",
+        "  sl.registerLazySingleton<PhoneAuthRemoteDataSource>(",
+        "    () => PhoneAuthRemoteDataSourceImpl(sl<PublicApiClient>()),",
+        "  );",
+        "  sl.registerLazySingleton<PhoneAuthRepository>(",
+        "    () => PhoneAuthRepositoryImpl(remote: sl(), session: sl()),",
+        "  );",
+        "  sl.registerLazySingleton<RequestOtpUseCase>(() => RequestOtpUseCase(sl()));",
+        "  sl.registerLazySingleton<VerifyOtpUseCase>(() => VerifyOtpUseCase(sl()));",
+        "  sl.registerFactory<PhoneSignInCubit>(",
+        "    () => PhoneSignInCubit(requestOtp: sl()),",
+        "  );",
+        "  sl.registerFactoryParam<VerifyOtpCubit, String, void>(",
+        "    (phone, _) =>",
+        "        VerifyOtpCubit(phone: phone, verifyOtp: sl(), requestOtp: sl()),",
+        "  );"
+      ],
+      "imports": [
+        "package:{{package}}/features/auth/data/datasources/phone_auth_remote_data_source.dart",
+        "package:{{package}}/features/auth/data/repositories/phone_auth_repository_impl.dart",
+        "package:{{package}}/features/auth/domain/repositories/phone_auth_repository.dart",
+        "package:{{package}}/features/auth/domain/usecases/request_otp_use_case.dart",
+        "package:{{package}}/features/auth/domain/usecases/verify_otp_use_case.dart",
+        "package:{{package}}/features/auth/presentation/phone_sign_in/cubit/phone_sign_in_cubit.dart",
+        "package:{{package}}/features/auth/presentation/verify_otp/cubit/verify_otp_cubit.dart"
+      ]
+    },
+    {
+      "file": "lib/features/auth/presentation/sign_in/widgets/sign_in_form.dart",
+      "replace": [
+        {
+          "from": "            SignInSubmitButton(onPressed: _submit),",
+          "to": "            SignInSubmitButton(onPressed: _submit),\n            const SignInPhoneButton(),"
+        }
+      ],
+      "imports": [
+        "package:{{package}}/features/auth/presentation/sign_in/widgets/sign_in_phone_button.dart"
+      ]
+    }
+  ],
+  "routes": {
+    "append": "templates/routes.dart.tmpl",
+    "imports": [
+      "package:{{package}}/features/auth/presentation/phone_sign_in/phone_sign_in_screen.dart",
+      "package:{{package}}/features/auth/presentation/verify_otp/verify_otp_screen.dart"
+    ],
+    "guestPaths": ["/phone-sign-in", "/verify-otp"]
+  },
+  "arb": {
+    "en": {
+      "signInWithPhone": "Sign in with your phone number",
+      "phoneSignInTitle": "Phone sign-in",
+      "phoneSignInSubtitle": "We will text you a verification code.",
+      "phoneSignInPhoneLabel": "Phone number",
+      "phoneSignInPhoneHint": "+966 5X XXX XXXX",
+      "phoneSignInSubmit": "Send code",
+      "verifyOtpTitle": "Enter the code",
+      "verifyOtpSubtitle": "We sent a code to {phone}.",
+      "@verifyOtpSubtitle": {"placeholders": {"phone": {"type": "String"}}},
+      "verifyOtpResend": "Resend code",
+      "verifyOtpResendIn": "{seconds, plural, =1{Resend in 1 second} other{Resend in {seconds} seconds}}",
+      "@verifyOtpResendIn": {"placeholders": {"seconds": {"type": "int"}}},
+      "verifyOtpCodeSent": "A new code is on its way."
+    },
+    "ar": {
+      "signInWithPhone": "الدخول برقم الجوال",
+      "phoneSignInTitle": "الدخول برقم الجوال",
+      "phoneSignInSubtitle": "سنرسل إليك رمز تحقق في رسالة نصية.",
+      "phoneSignInPhoneLabel": "رقم الجوال",
+      "phoneSignInPhoneHint": "+966 5X XXX XXXX",
+      "phoneSignInSubmit": "إرسال الرمز",
+      "verifyOtpTitle": "أدخل الرمز",
+      "verifyOtpSubtitle": "أرسلنا رمزًا إلى {phone}.",
+      "verifyOtpResend": "إعادة إرسال الرمز",
+      "verifyOtpResendIn": "{seconds, plural, =1{إعادة الإرسال بعد ثانية} =2{إعادة الإرسال بعد ثانيتين} few{إعادة الإرسال بعد {seconds} ثوانٍ} many{إعادة الإرسال بعد {seconds} ثانية} other{إعادة الإرسال بعد {seconds} ثانية}}",
+      "verifyOtpCodeSent": "تم إرسال رمز جديد."
+    }
+  },
+  "manualSteps": [
+    "Backend: set the OTP endpoints and body fields in phone_auth_remote_data_source.dart; verify returns accessToken + refreshToken.",
+    "SMS autofill: iOS reads codes from Messages automatically (oneTimeCode). On Android, end the SMS with the app hash for the SMS Retriever API if the backend supports it.",
+    "Rate-limit code requests and attempts on the server; the app's 60-second resend countdown is only a courtesy.",
+    "To make phone sign-in the only method, remove the username form from SignInScreen (or send users straight to PhoneSignInRoute)."
+  ]
+}

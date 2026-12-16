@@ -1,0 +1,97 @@
+import 'package:device_preview/device_preview.dart'
+    show DevicePreview, ToolPanelSection;
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:{{package}}/app/device_preview/screenshot_storage.dart';
+import 'package:{{package}}/core/di/service_locator.dart';
+import 'package:{{package}}/core/logging/app_logger.dart';
+import 'package:{{package}}/core/widgets/app_snackbar.dart';
+
+/// The "Screenshots" section of the Device Preview panel: saves the
+/// simulated screen as a PNG (ScreenshotStorage) and reports the result
+/// with a snackbar inside the app.
+///
+/// A developer tool: its English text sits next to Device Preview's own
+/// English panel and is never shown to users.
+class DevicePreviewScreenshotTool extends StatefulWidget {
+  const DevicePreviewScreenshotTool({super.key});
+
+  @override
+  State<DevicePreviewScreenshotTool> createState() =>
+      _DevicePreviewScreenshotToolState();
+}
+
+class _DevicePreviewScreenshotToolState
+    extends State<DevicePreviewScreenshotTool> {
+  static const double _spinnerSize = 24;
+  static const double _darkPanelLuminance = 0.5;
+
+  bool _isSaving = false;
+
+  Future<void> _takeScreenshot() async {
+    setState(() => _isSaving = true);
+    try {
+      final screenshot = await DevicePreview.screenshot(context);
+      final file = await ScreenshotStorage.save(screenshot.bytes);
+      AppLogger.info('Screenshot saved: ${file.path}', tag: 'Preview');
+      _report('Screenshot saved in ${ScreenshotStorage.displayPath}');
+    } on ScreenshotAccessDenied {
+      _report('Storage access denied: allow it in the app settings',
+          isError: true);
+    } on Exception catch (error, stackTrace) {
+      AppLogger.error(
+        'Device Preview screenshot failed',
+        error: error,
+        stackTrace: stackTrace,
+        tag: 'Preview',
+      );
+      _report('Could not save the screenshot', isError: true);
+    } finally {
+      if (mounted) setState(() => _isSaving = false);
+    }
+  }
+
+  /// Shows [message] inside the simulated app, where the snackbar belongs.
+  void _report(String message, {bool isError = false}) {
+    final app = sl<GoRouter>().routerDelegate.navigatorKey.currentContext;
+    if (app == null) return;
+    if (isError) {
+      AppSnackbar.showError(app, message);
+    } else {
+      AppSnackbar.showSuccess(app, message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    // Device Preview draws its panel with Flutter's built-in Material, which
+    // lib/ never imports (rule I01). This tile is material_ui, so it brings
+    // its own Material, and a theme that matches the panel's brightness as
+    // its text color shows it.
+    final panelText = DefaultTextStyle.of(context).style.color;
+    final isDarkPanel =
+        (panelText?.computeLuminance() ?? 0) > _darkPanelLuminance;
+    return ToolPanelSection(
+      title: 'Screenshots',
+      children: [
+        Theme(
+          data: isDarkPanel ? ThemeData.dark() : ThemeData.light(),
+          child: Material(
+            type: MaterialType.transparency,
+            child: ListTile(
+              title: const Text('Take Screenshot'),
+              subtitle: Text('Saved in ${ScreenshotStorage.displayPath}'),
+              trailing: _isSaving
+                  ? const SizedBox.square(
+                      dimension: _spinnerSize,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.camera_alt),
+              onTap: _isSaving ? null : _takeScreenshot,
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}

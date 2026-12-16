@@ -1,0 +1,27 @@
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/core/domain/use_case.dart';
+import 'package:{{package}}/core/utils/digits.dart';
+import 'package:{{package}}/features/auth/domain/repositories/phone_auth_repository.dart';
+
+final class RequestOtpParams {
+  const RequestOtpParams({required this.phone});
+
+  final String phone;
+}
+
+/// Sends the phone number as the backend expects it: Latin digits, no
+/// spaces or punctuation (users type `٠٥٠ ١٢٣ ٤٥٦٧` too).
+class RequestOtpUseCase implements UseCase<void, RequestOtpParams> {
+  const RequestOtpUseCase(this._repository);
+
+  final PhoneAuthRepository _repository;
+
+  static final RegExp _separators = RegExp(r'[\s\-().]');
+
+  static String normalize(String phone) =>
+      toLatinDigits(phone).replaceAll(_separators, '');
+
+  @override
+  Future<Result<void>> call(RequestOtpParams params) =>
+      _repository.requestCode(normalize(params.phone));
+}

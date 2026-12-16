@@ -1,0 +1,16 @@
+import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:{{package}}/core/bloc/view_status.dart';
+import 'package:{{package}}/core/domain/failure.dart';
+
+part 'phone_sign_in_state.freezed.dart';
+
+@freezed
+abstract class PhoneSignInState with _$PhoneSignInState {
+  const factory PhoneSignInState({
+    @Default(ViewStatus.initial) ViewStatus status,
+
+    /// The normalized number the code was sent to.
+    String? phone,
+    Failure? failure,
+  }) = _PhoneSignInState;
+}

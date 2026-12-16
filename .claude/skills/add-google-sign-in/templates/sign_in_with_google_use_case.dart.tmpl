@@ -1,0 +1,13 @@
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/core/domain/use_case.dart';
+import 'package:{{package}}/features/auth/domain/repositories/google_auth_repository.dart';
+
+/// `Ok(false)` means the user cancelled: not an error.
+class SignInWithGoogleUseCase implements UseCase<bool, NoParams> {
+  const SignInWithGoogleUseCase(this._repository);
+
+  final GoogleAuthRepository _repository;
+
+  @override
+  Future<Result<bool>> call(NoParams params) => _repository.signIn();
+}

@@ -1,0 +1,26 @@
+import 'package:{{package}}/core/di/service_locator.dart';
+import 'package:{{package}}/core/media/image_picker_media_picker.dart';
+import 'package:{{package}}/core/media/media_picker.dart';
+import 'package:{{package}}/features/uploads/data/datasources/uploads_remote_data_source.dart';
+import 'package:{{package}}/features/uploads/data/repositories/uploads_repository_impl.dart';
+import 'package:{{package}}/features/uploads/domain/repositories/uploads_repository.dart';
+import 'package:{{package}}/features/uploads/domain/usecases/upload_image_use_case.dart';
+
+/// Called once by `configureDependencies` (lib/app/di/injection.dart).
+void registerUploadsDependencies() {
+  // Device service (core): used by the cubits of any screen that uploads.
+  sl.registerLazySingleton<MediaPicker>(ImagePickerMediaPicker.new);
+
+  // Data
+  sl.registerLazySingleton<UploadsRemoteDataSource>(
+    () => UploadsRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<UploadsRepository>(
+    () => UploadsRepositoryImpl(sl()),
+  );
+
+  // Domain
+  sl.registerLazySingleton<UploadImageUseCase>(
+    () => UploadImageUseCase(sl()),
+  );
+}

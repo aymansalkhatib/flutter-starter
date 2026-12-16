@@ -1,0 +1,37 @@
+import 'package:{{package}}/app/device_preview/device_preview_screenshot_tool.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../helpers/pump_app.dart';
+
+void main() {
+  // Device Preview places its tools as slivers in a panel drawn with
+  // Flutter's built-in Material; the tool must render there on its own.
+  Future<void> pumpTool(WidgetTester tester, {Color? panelTextColor}) =>
+      tester.pumpApp(
+        Scaffold(
+          body: DefaultTextStyle(
+            style: TextStyle(color: panelTextColor),
+            child: const CustomScrollView(
+              slivers: [DevicePreviewScreenshotTool()],
+            ),
+          ),
+        ),
+      );
+
+  testWidgets('offers the screenshot button with its folder', (tester) async {
+    await pumpTool(tester);
+
+    expect(find.text('Take Screenshot'), findsOneWidget);
+    expect(find.textContaining('/screenshots'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('matches a dark panel', (tester) async {
+    await pumpTool(tester, panelTextColor: const Color(0xFFFFFFFF));
+
+    final tile = tester.element(find.byType(ListTile));
+
+    expect(Theme.of(tile).brightness, Brightness.dark);
+  });
+}

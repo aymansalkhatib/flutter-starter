@@ -1,0 +1,24 @@
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/core/domain/use_case.dart';
+import 'package:{{package}}/core/utils/digits.dart';
+import 'package:{{package}}/features/auth/domain/repositories/phone_auth_repository.dart';
+
+final class VerifyOtpParams {
+  const VerifyOtpParams({required this.phone, required this.code});
+
+  /// Already normalized by `RequestOtpUseCase`.
+  final String phone;
+  final String code;
+}
+
+class VerifyOtpUseCase implements UseCase<void, VerifyOtpParams> {
+  const VerifyOtpUseCase(this._repository);
+
+  final PhoneAuthRepository _repository;
+
+  @override
+  Future<Result<void>> call(VerifyOtpParams params) => _repository.verifyCode(
+    phone: params.phone,
+    code: toLatinDigits(params.code),
+  );
+}

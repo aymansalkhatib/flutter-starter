@@ -1,0 +1,55 @@
+import 'package:device_preview/device_preview.dart'
+    show DevicePreview, DevicePreviewStorage, Devices;
+import 'package:flutter/foundation.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:{{package}}/app/app.dart';
+import 'package:{{package}}/app/device_preview/device_preview_screenshot_tool.dart';
+import 'package:{{package}}/core/config/env.dart';
+import 'package:{{package}}/core/l10n/l10n.dart';
+import 'package:{{package}}/core/settings/app_language.dart';
+
+/// [App] inside Device Preview: device frames, orientation, locales, dark
+/// mode, text scale and a screenshot button, to check layouts while
+/// developing. `bootstrap` runs it instead of [App] when [enabled]
+/// (`make preview`); release builds never do. The panel remembers its
+/// settings between runs.
+class DevicePreviewApp extends StatelessWidget {
+  const DevicePreviewApp({super.key});
+
+  /// `make preview` sets DEVICE_PREVIEW; release builds ignore it.
+  static const bool enabled = Env.devicePreview && !kReleaseMode;
+
+  @override
+  Widget build(BuildContext context) {
+    return DevicePreview(
+      defaultDevice: Devices.android.samsungGalaxyA50,
+      storage: DevicePreviewStorage.preferences(),
+      tools: const [
+        ...DevicePreview.defaultTools,
+        DevicePreviewScreenshotTool(),
+      ],
+      availableLocales: AppLocalizations.supportedLocales,
+      builder: (context) => const App(
+        languageOverride: _simulatedLanguage,
+        themeOverride: _simulatedDevice,
+      ),
+    );
+  }
+
+  /// The language of the simulated device wins over the app's setting.
+  static AppLanguage? _simulatedLanguage(BuildContext context) =>
+      AppLanguage.fromCode(DevicePreview.locale(context)?.languageCode);
+
+  /// Device Preview speaks Flutter's built-in Material: copy the simulated
+  /// platform and density into material_ui's theme.
+  static ThemeData _simulatedDevice(BuildContext context, ThemeData theme) {
+    final density = DevicePreview.visualDensity(context);
+    return theme.copyWith(
+      platform: DevicePreview.platform(context),
+      visualDensity: VisualDensity(
+        horizontal: density.horizontal,
+        vertical: density.vertical,
+      ),
+    );
+  }
+}

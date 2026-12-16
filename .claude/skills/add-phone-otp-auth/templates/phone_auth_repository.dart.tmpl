@@ -1,0 +1,10 @@
+import 'package:{{package}}/core/domain/result.dart';
+
+abstract interface class PhoneAuthRepository {
+  /// Sends a one-time code by SMS to [phone].
+  Future<Result<void>> requestCode(String phone);
+
+  /// Checks [code]; on success a session starts and the router leaves the
+  /// sign-in flow.
+  Future<Result<void>> verifyCode({required String phone, required String code});
+}

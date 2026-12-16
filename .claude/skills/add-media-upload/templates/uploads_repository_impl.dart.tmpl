@@ -1,0 +1,22 @@
+import 'package:{{package}}/core/domain/cancel_signal.dart';
+import 'package:{{package}}/core/domain/local_file.dart';
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/core/domain/transfer_progress.dart';
+import 'package:{{package}}/core/error/error_guard.dart';
+import 'package:{{package}}/features/uploads/data/datasources/uploads_remote_data_source.dart';
+import 'package:{{package}}/features/uploads/domain/repositories/uploads_repository.dart';
+
+class UploadsRepositoryImpl implements UploadsRepository {
+  const UploadsRepositoryImpl(this._remote);
+
+  final UploadsRemoteDataSource _remote;
+
+  @override
+  Future<Result<String>> uploadImage(
+    LocalFile file, {
+    ProgressListener? onProgress,
+    CancelSignal? cancel,
+  }) => guard(
+    () => _remote.uploadImage(file, onProgress: onProgress, cancel: cancel),
+  );
+}

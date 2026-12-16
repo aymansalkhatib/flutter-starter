@@ -1,0 +1,55 @@
+{
+  "id": "push-notifications",
+  "title": "Push notifications (Firebase Cloud Messaging)",
+  "packages": [
+    "firebase_core:^5.3.0",
+    "firebase_messaging:^17.2.0",
+    "flutter_local_notifications:^23.2.0"
+  ],
+  "files": {
+    "templates/push_message.dart.tmpl": "lib/core/push/push_message.dart",
+    "templates/push_service.dart.tmpl": "lib/core/push/push_service.dart",
+    "templates/firebase_push_service.dart.tmpl": "lib/core/push/firebase_push_service.dart",
+    "templates/push_coordinator.dart.tmpl": "lib/app/push/push_coordinator.dart",
+    "templates/notifications/devices_repository.dart.tmpl": "lib/features/notifications/domain/repositories/devices_repository.dart",
+    "templates/notifications/register_device_use_case.dart.tmpl": "lib/features/notifications/domain/usecases/register_device_use_case.dart",
+    "templates/notifications/devices_remote_data_source.dart.tmpl": "lib/features/notifications/data/datasources/devices_remote_data_source.dart",
+    "templates/notifications/devices_repository_impl.dart.tmpl": "lib/features/notifications/data/repositories/devices_repository_impl.dart",
+    "templates/notifications/notifications_dependencies.dart.tmpl": "lib/features/notifications/di/notifications_dependencies.dart",
+    "templates/push_coordinator_test.dart.tmpl": "test/app/push/push_coordinator_test.dart"
+  },
+  "injection": {
+    "imports": [
+      "package:{{package}}/app/push/push_coordinator.dart",
+      "package:{{package}}/features/notifications/di/notifications_dependencies.dart"
+    ],
+    "lines": [
+      "registerNotificationsDependencies();",
+      "await startPushNotifications();"
+    ]
+  },
+  "android": {
+    "permissions": [
+      "android.permission.POST_NOTIFICATIONS"
+    ],
+    "desugaring": true,
+    "applicationEntries": [
+      "<meta-data android:name=\"com.google.firebase.messaging.default_notification_channel_id\" android:value=\"general\"/>",
+      "<meta-data android:name=\"firebase_messaging_installation_id_enabled\" android:value=\"true\"/>"
+    ],
+    "minCompileSdk": 37
+  },
+  "iosPlist": {
+    "UIBackgroundModes": [
+      "remote-notification"
+    ],
+    "FirebaseMessagingInstallationIdEnabled": true
+  },
+  "manualSteps": [
+    "Create a Firebase project and add the Android app (applicationId) and the iOS app (bundle id).",
+    "Run `flutterfire configure`, or put google-services.json in android/app/ and GoogleService-Info.plist in ios/Runner/ (add it to the Runner target).",
+    "Android: apply the Google Services Gradle plugin (flutterfire configure does it).",
+    "iOS: in Xcode add the Push Notifications and Background Modes > Remote notifications capabilities; upload an APNs key (.p8) in Firebase > Cloud Messaging.",
+    "Backend: store installation ids (set the endpoint in devices_remote_data_source.dart) and send with FCM direct-send to the installation id; add data.route to open a screen on tap."
+  ]
+}

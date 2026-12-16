@@ -1,0 +1,29 @@
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/core/domain/use_case.dart';
+import 'package:{{package}}/features/notifications/domain/repositories/devices_repository.dart';
+
+final class RegisterDeviceParams {
+  const RegisterDeviceParams({
+    required this.installationId,
+    required this.platform,
+  });
+
+  /// The Firebase Installation ID the backend sends messages to.
+  final String installationId;
+
+  /// `android`, `iOS`... (`defaultTargetPlatform.name`).
+  final String platform;
+}
+
+class RegisterDeviceUseCase implements UseCase<void, RegisterDeviceParams> {
+  const RegisterDeviceUseCase(this._repository);
+
+  final DevicesRepository _repository;
+
+  @override
+  Future<Result<void>> call(RegisterDeviceParams params) =>
+      _repository.registerDevice(
+        installationId: params.installationId,
+        platform: params.platform,
+      );
+}

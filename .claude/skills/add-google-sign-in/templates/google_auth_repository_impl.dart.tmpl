@@ -1,0 +1,29 @@
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/core/error/error_guard.dart';
+import 'package:{{package}}/core/session/session_manager.dart';
+import 'package:{{package}}/features/auth/data/datasources/google_auth_remote_data_source.dart';
+import 'package:{{package}}/features/auth/data/datasources/google_identity_remote_data_source.dart';
+import 'package:{{package}}/features/auth/domain/repositories/google_auth_repository.dart';
+
+/// The ID token goes straight to the backend and is never stored or read
+/// in the app (security rule).
+class GoogleAuthRepositoryImpl implements GoogleAuthRepository {
+  const GoogleAuthRepositoryImpl({
+    required this._identity,
+    required this._remote,
+    required this._session,
+  });
+
+  final GoogleIdentityRemoteDataSource _identity;
+  final GoogleAuthRemoteDataSource _remote;
+  final SessionManager _session;
+
+  @override
+  Future<Result<bool>> signIn() => guard(() async {
+    final idToken = await _identity.requestIdToken();
+    if (idToken == null) return false;
+    final tokens = await _remote.signIn(idToken);
+    await _session.start(tokens.toSessionTokens());
+    return true;
+  });
+}

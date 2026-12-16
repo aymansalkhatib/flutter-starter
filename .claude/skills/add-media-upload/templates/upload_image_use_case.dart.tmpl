@@ -1,0 +1,41 @@
+import 'package:{{package}}/core/domain/cancel_signal.dart';
+import 'package:{{package}}/core/domain/failure.dart';
+import 'package:{{package}}/core/domain/local_file.dart';
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/core/domain/transfer_progress.dart';
+import 'package:{{package}}/core/domain/use_case.dart';
+import 'package:{{package}}/features/uploads/domain/repositories/uploads_repository.dart';
+
+final class UploadImageParams {
+  const UploadImageParams({required this.file, this.onProgress, this.cancel});
+
+  final LocalFile file;
+
+  /// The cubit stores it for `AppUploadProgress`.
+  final ProgressListener? onProgress;
+
+  /// Keep it in the cubit; `cancel()` stops the upload.
+  final CancelSignal? cancel;
+}
+
+class UploadImageUseCase implements UseCase<String, UploadImageParams> {
+  const UploadImageUseCase(this._repository);
+
+  final UploadsRepository _repository;
+
+  /// Upper limit checked before uploading (the server checks it too).
+  static const int maxBytes = 10 * 1024 * 1024;
+
+  @override
+  Future<Result<String>> call(UploadImageParams params) async {
+    final size = params.file.sizeBytes;
+    if (size != null && size > maxBytes) {
+      return const Err(FileTooLargeFailure(maxBytes: maxBytes));
+    }
+    return _repository.uploadImage(
+      params.file,
+      onProgress: params.onProgress,
+      cancel: params.cancel,
+    );
+  }
+}

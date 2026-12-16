@@ -1,0 +1,82 @@
+import 'dart:async';
+
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{package}}/core/bloc/safe_emit.dart';
+import 'package:{{package}}/core/bloc/view_status.dart';
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/features/auth/domain/usecases/request_otp_use_case.dart';
+import 'package:{{package}}/features/auth/domain/usecases/verify_otp_use_case.dart';
+import 'package:{{package}}/features/auth/presentation/verify_otp/cubit/verify_otp_state.dart';
+
+/// Checks the code and lets the user ask for a new one after [resendAfter].
+/// Created per screen with the phone number:
+/// `sl<VerifyOtpCubit>(param1: phone)`.
+class VerifyOtpCubit extends Cubit<VerifyOtpState> {
+  VerifyOtpCubit({
+    required this._phone,
+    required this._verifyOtp,
+    required this._requestOtp,
+    this.resendAfter = const Duration(seconds: 60),
+  }) : super(VerifyOtpState(secondsUntilResend: resendAfter.inSeconds)) {
+    _startCountdown();
+  }
+
+  final String _phone;
+  final VerifyOtpUseCase _verifyOtp;
+  final RequestOtpUseCase _requestOtp;
+  final Duration resendAfter;
+
+  Timer? _countdown;
+
+  /// On success a session starts and the router leaves the sign-in flow.
+  Future<void> verify(String code) async {
+    if (state.verifyStatus.isLoading) return;
+    safeEmit(state.copyWith(verifyStatus: ViewStatus.loading, failure: null));
+    final result = await _verifyOtp(VerifyOtpParams(phone: _phone, code: code));
+    switch (result) {
+      case Ok():
+        safeEmit(state.copyWith(verifyStatus: ViewStatus.success));
+      case Err(:final failure):
+        safeEmit(
+          state.copyWith(verifyStatus: ViewStatus.failure, failure: failure),
+        );
+    }
+  }
+
+  /// Ignored until the countdown reaches zero.
+  Future<void> resend() async {
+    if (state.secondsUntilResend > 0 || state.resendStatus.isLoading) return;
+    safeEmit(state.copyWith(resendStatus: ViewStatus.loading, failure: null));
+    final result = await _requestOtp(RequestOtpParams(phone: _phone));
+    switch (result) {
+      case Ok():
+        safeEmit(
+          state.copyWith(
+            resendStatus: ViewStatus.success,
+            secondsUntilResend: resendAfter.inSeconds,
+          ),
+        );
+        _startCountdown();
+      case Err(:final failure):
+        safeEmit(
+          state.copyWith(resendStatus: ViewStatus.failure, failure: failure),
+        );
+    }
+  }
+
+  void _startCountdown() {
+    _countdown?.cancel();
+    if (state.secondsUntilResend <= 0) return;
+    _countdown = Timer.periodic(const Duration(seconds: 1), (timer) {
+      final left = state.secondsUntilResend - 1;
+      safeEmit(state.copyWith(secondsUntilResend: left < 0 ? 0 : left));
+      if (left <= 0) timer.cancel();
+    });
+  }
+
+  @override
+  Future<void> close() {
+    _countdown?.cancel();
+    return super.close();
+  }
+}

@@ -1,0 +1,31 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{package}}/core/bloc/safe_emit.dart';
+import 'package:{{package}}/core/bloc/view_status.dart';
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/features/auth/domain/usecases/request_otp_use_case.dart';
+import 'package:{{package}}/features/auth/presentation/phone_sign_in/cubit/phone_sign_in_state.dart';
+
+class PhoneSignInCubit extends Cubit<PhoneSignInState> {
+  PhoneSignInCubit({required this._requestOtp})
+    : super(const PhoneSignInState());
+
+  final RequestOtpUseCase _requestOtp;
+
+  /// Sends the code. On success the listener opens the code screen.
+  Future<void> submit(String phone) async {
+    if (state.status.isLoading) return;
+    safeEmit(state.copyWith(status: ViewStatus.loading, failure: null));
+    final result = await _requestOtp(RequestOtpParams(phone: phone));
+    switch (result) {
+      case Ok():
+        safeEmit(
+          state.copyWith(
+            status: ViewStatus.success,
+            phone: RequestOtpUseCase.normalize(phone),
+          ),
+        );
+      case Err(:final failure):
+        safeEmit(state.copyWith(status: ViewStatus.failure, failure: failure));
+    }
+  }
+}

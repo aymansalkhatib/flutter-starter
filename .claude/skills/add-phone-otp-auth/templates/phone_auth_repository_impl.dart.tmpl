@@ -1,0 +1,25 @@
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/core/error/error_guard.dart';
+import 'package:{{package}}/core/session/session_manager.dart';
+import 'package:{{package}}/features/auth/data/datasources/phone_auth_remote_data_source.dart';
+import 'package:{{package}}/features/auth/domain/repositories/phone_auth_repository.dart';
+
+class PhoneAuthRepositoryImpl implements PhoneAuthRepository {
+  const PhoneAuthRepositoryImpl({required this._remote, required this._session});
+
+  final PhoneAuthRemoteDataSource _remote;
+  final SessionManager _session;
+
+  @override
+  Future<Result<void>> requestCode(String phone) =>
+      guard(() => _remote.requestCode(phone));
+
+  @override
+  Future<Result<void>> verifyCode({
+    required String phone,
+    required String code,
+  }) => guard(() async {
+    final tokens = await _remote.verifyCode(phone: phone, code: code);
+    await _session.start(tokens.toSessionTokens());
+  });
+}
