@@ -3,9 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_starter/core/bloc/view_status.dart';
 import 'package:flutter_starter/core/pagination/pagination_state.dart';
 import 'package:flutter_starter/core/widgets/app_empty_view.dart';
-import 'package:flutter_starter/features/products/presentation/products_search/bloc/products_search_bloc.dart';
-import 'package:flutter_starter/features/products/presentation/products_search/bloc/products_search_event.dart';
-import 'package:flutter_starter/features/products/presentation/products_search/bloc/products_search_state.dart';
+import 'package:flutter_starter/features/products/presentation/products_search/cubit/products_search_cubit.dart';
+import 'package:flutter_starter/features/products/presentation/products_search/cubit/products_search_state.dart';
 import 'package:flutter_starter/features/products/presentation/products_search/widgets/products_search_body.dart';
 import 'package:flutter_starter/features/products/presentation/products_search/widgets/products_search_results.dart';
 import 'package:flutter_starter/features/products/presentation/products_search/widgets/products_search_skeleton.dart';
@@ -16,20 +15,23 @@ import 'package:mocktail/mocktail.dart';
 import '../../../../../helpers/fixtures.dart';
 import '../../../../../helpers/pump_app.dart';
 
-class MockProductsSearchBloc
-    extends MockBloc<ProductsSearchEvent, ProductsSearchState>
-    implements ProductsSearchBloc {}
+class MockProductsSearchCubit extends MockCubit<ProductsSearchState>
+    implements ProductsSearchCubit {}
 
 void main() {
-  late MockProductsSearchBloc bloc;
+  late MockProductsSearchCubit cubit;
 
-  setUp(() => bloc = MockProductsSearchBloc());
+  setUp(() {
+    cubit = MockProductsSearchCubit();
+    when(() => cubit.loadMore()).thenAnswer((_) async {});
+    when(() => cubit.retry()).thenAnswer((_) async {});
+  });
 
   Future<void> pumpBody(WidgetTester tester, ProductsSearchState state) {
-    when(() => bloc.state).thenReturn(state);
+    when(() => cubit.state).thenReturn(state);
     return tester.pumpApp(
-      BlocProvider<ProductsSearchBloc>.value(
-        value: bloc,
+      BlocProvider<ProductsSearchCubit>.value(
+        value: cubit,
         child: const Scaffold(body: ProductsSearchBody()),
       ),
     );

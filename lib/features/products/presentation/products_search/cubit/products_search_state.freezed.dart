@@ -16,7 +16,7 @@ T _$identity<T>(T value) => value;
 mixin _$ProductsSearchState {
 
 /// The searched text, trimmed. Shorter than
-/// `ProductsSearchBloc.minQueryLength`: nothing is searched.
+/// `ProductsSearchCubit.minQueryLength`: nothing is searched.
  String get query;/// The results, page by page.
  PaginationState<Product> get results;
 /// Create a copy of ProductsSearchState
@@ -229,7 +229,7 @@ class _ProductsSearchState implements ProductsSearchState {
   
 
 /// The searched text, trimmed. Shorter than
-/// `ProductsSearchBloc.minQueryLength`: nothing is searched.
+/// `ProductsSearchCubit.minQueryLength`: nothing is searched.
 @override@JsonKey() final  String query;
 /// The results, page by page.
 @override@JsonKey() final  PaginationState<Product> results;

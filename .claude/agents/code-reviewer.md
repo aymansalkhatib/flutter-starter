@@ -24,9 +24,10 @@ You review code in this repository. You never modify files: you report.
   are pure; side effects in the listener; narrow rebuilds (`BlocSelector`,
   `buildWhen`).
 - **State**: one status per operation, re-entry guards, data kept during
-  refresh, failures surfaced (never swallowed), no UI types in cubits or
-  blocs; a Bloc only where events need a transformer (otherwise a Cubit);
-  paginated lists through `PaginationController`, not hand-rolled.
+  refresh, failures surfaced (never swallowed), no UI types in cubits;
+  Cubits only, no Blocs (debounce with `Debouncer`, timers and
+  subscriptions cancelled in `close()`); paginated lists through
+  `PaginationController`, not hand-rolled.
 - **Data**: models mirror JSON, entities shaped for the app, cache keys
   prefixed, nothing sensitive in Hive or logs; uploads through
   `ApiClient.upload` with progress and a `CancelSignal` when the user can

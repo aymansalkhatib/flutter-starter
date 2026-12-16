@@ -8,9 +8,8 @@ import 'package:flutter_starter/core/domain/result.dart';
 import 'package:flutter_starter/core/pagination/pagination_state.dart';
 import 'package:flutter_starter/features/products/domain/entities/product.dart';
 import 'package:flutter_starter/features/products/domain/usecases/search_products_use_case.dart';
-import 'package:flutter_starter/features/products/presentation/products_search/bloc/products_search_bloc.dart';
-import 'package:flutter_starter/features/products/presentation/products_search/bloc/products_search_event.dart';
-import 'package:flutter_starter/features/products/presentation/products_search/bloc/products_search_state.dart';
+import 'package:flutter_starter/features/products/presentation/products_search/cubit/products_search_cubit.dart';
+import 'package:flutter_starter/features/products/presentation/products_search/cubit/products_search_state.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:mocktail/mocktail.dart';
 
@@ -19,7 +18,7 @@ import '../../../../../helpers/fixtures.dart';
 class MockSearchProductsUseCase extends Mock implements SearchProductsUseCase {}
 
 void main() {
-  late MockSearchProductsUseCase search;
+  late MockSearchProductsUseCase searchProducts;
 
   final phone = Fixtures.productWithId(1);
   final charger = Fixtures.productWithId(2);
@@ -38,7 +37,7 @@ void main() {
     Result<PageResult<Product>> result, {
     int offset = 0,
   }) => when(
-    () => search(
+    () => searchProducts(
       any(
         that: params(query: query, offset: offset),
       ),
@@ -51,21 +50,22 @@ void main() {
     ),
   );
 
-  setUp(() => search = MockSearchProductsUseCase());
+  setUp(() => searchProducts = MockSearchProductsUseCase());
 
-  ProductsSearchBloc build() => ProductsSearchBloc(searchProducts: search);
+  ProductsSearchCubit build() =>
+      ProductsSearchCubit(searchProducts: searchProducts);
 
-  blocTest<ProductsSearchBloc, ProductsSearchState>(
+  blocTest<ProductsSearchCubit, ProductsSearchState>(
     'searches once typing pauses, only for the last text',
     setUp: () => answer('phone', page([phone])),
     build: build,
-    act: (bloc) => bloc
-      ..add(const ProductsSearchEvent.queryChanged('p'))
-      ..add(const ProductsSearchEvent.queryChanged('ph'))
-      ..add(const ProductsSearchEvent.queryChanged('phone ')),
+    act: (cubit) => cubit
+      ..search('p')
+      ..search('ph')
+      ..search('phone '),
     wait: pause,
-    // Bloc skips a state equal to the current one, so the reset after the
-    // query adds nothing.
+    // A cubit skips a state equal to the current one, so the reset after
+    // the query adds nothing.
     expect: () => [
       const ProductsSearchState(query: 'phone'),
       const ProductsSearchState(
@@ -83,110 +83,115 @@ void main() {
       ),
     ],
     verify: (_) {
-      verify(() => search(any(that: params(query: 'phone')))).called(1);
-      verifyNoMoreInteractions(search);
+      verify(() => searchProducts(any(that: params(query: 'phone')))).called(1);
+      verifyNoMoreInteractions(searchProducts);
     },
   );
 
-  blocTest<ProductsSearchBloc, ProductsSearchState>(
+  blocTest<ProductsSearchCubit, ProductsSearchState>(
     'a query shorter than two letters searches nothing',
     build: build,
-    act: (bloc) => bloc.add(const ProductsSearchEvent.queryChanged('a')),
+    act: (cubit) => cubit.search('a'),
     wait: pause,
     expect: () => [const ProductsSearchState(query: 'a')],
-    verify: (_) => verifyZeroInteractions(search),
+    verify: (_) => verifyZeroInteractions(searchProducts),
   );
 
   test('a new query drops the results of the previous one', () async {
     final slowPhone = Completer<Result<PageResult<Product>>>();
     when(
-      () => search(any(that: params(query: 'phone'))),
+      () => searchProducts(any(that: params(query: 'phone'))),
     ).thenAnswer((_) => slowPhone.future);
     answer('charger', page([charger]));
-    final bloc = build()..add(const ProductsSearchEvent.queryChanged('phone'));
+    final cubit = build()..search('phone');
     await Future<void>.delayed(pause);
 
-    bloc.add(const ProductsSearchEvent.queryChanged('charger'));
+    cubit.search('charger');
     await Future<void>.delayed(pause);
     slowPhone.complete(page([phone]));
     await Future<void>.delayed(Duration.zero);
 
-    expect(bloc.state.query, 'charger');
-    expect(bloc.state.results.items, [charger]);
-    await bloc.close();
+    expect(cubit.state.query, 'charger');
+    expect(cubit.state.results.items, [charger]);
+    await cubit.close();
   });
 
   test(
-    'the same text typed again during a search still gets its results',
+    'the same text typed again during a search waits for that search',
     () async {
-      // Slow first answer, then the user adds a trailing space.
+      // Slow answer, then the user adds a trailing space.
       final slow = Completer<Result<PageResult<Product>>>();
-      var calls = 0;
-      when(() => search(any(that: params(query: 'phone')))).thenAnswer((_) {
-        calls++;
-        return calls == 1 ? slow.future : Future.value(page([phone]));
-      });
-      final bloc = build()
-        ..add(const ProductsSearchEvent.queryChanged('phone'));
+      when(
+        () => searchProducts(any(that: params(query: 'phone'))),
+      ).thenAnswer((_) => slow.future);
+      final cubit = build()..search('phone');
       await Future<void>.delayed(pause);
-      expect(bloc.state.results.status, ViewStatus.loading);
+      expect(cubit.state.results.status, ViewStatus.loading);
 
-      bloc.add(const ProductsSearchEvent.queryChanged('phone '));
+      cubit.search('phone ');
       await Future<void>.delayed(pause);
       slow.complete(page([phone]));
       await Future<void>.delayed(Duration.zero);
 
-      expect(bloc.state.results.status, ViewStatus.success);
-      expect(bloc.state.results.items, [phone]);
-      await bloc.close();
+      expect(cubit.state.results.status, ViewStatus.success);
+      expect(cubit.state.results.items, [phone]);
+      verify(() => searchProducts(any(that: params(query: 'phone')))).called(1);
+      await cubit.close();
     },
   );
 
-  blocTest<ProductsSearchBloc, ProductsSearchState>(
+  blocTest<ProductsSearchCubit, ProductsSearchState>(
     'the same text after a finished search searches nothing new',
     setUp: () => answer('phone', page([phone])),
     build: build,
-    act: (bloc) async {
-      bloc.add(const ProductsSearchEvent.queryChanged('phone'));
+    act: (cubit) async {
+      cubit.search('phone');
       await Future<void>.delayed(pause);
-      bloc.add(const ProductsSearchEvent.queryChanged('phone '));
+      cubit.search('phone ');
     },
     wait: pause,
-    verify: (_) =>
-        verify(() => search(any(that: params(query: 'phone')))).called(1),
+    verify: (_) => verify(
+      () => searchProducts(any(that: params(query: 'phone'))),
+    ).called(1),
   );
 
-  blocTest<ProductsSearchBloc, ProductsSearchState>(
+  blocTest<ProductsSearchCubit, ProductsSearchState>(
     'loads the next page of results',
     setUp: () {
       answer('phone', page([phone], more: true));
       answer('phone', page([charger]), offset: 1);
     },
     build: build,
-    act: (bloc) async {
-      bloc.add(const ProductsSearchEvent.queryChanged('phone'));
+    act: (cubit) async {
+      cubit.search('phone');
       await Future<void>.delayed(pause);
-      bloc.add(const ProductsSearchEvent.nextPageRequested());
+      await cubit.loadMore();
     },
-    wait: const Duration(milliseconds: 50),
-    verify: (bloc) {
-      expect(bloc.state.results.items, [phone, charger]);
-      expect(bloc.state.results.hasMore, isFalse);
+    verify: (cubit) {
+      expect(cubit.state.results.items, [phone, charger]);
+      expect(cubit.state.results.hasMore, isFalse);
     },
   );
 
-  blocTest<ProductsSearchBloc, ProductsSearchState>(
+  blocTest<ProductsSearchCubit, ProductsSearchState>(
     'retries a failed search',
     setUp: () => answer('phone', const Err(NetworkFailure())),
     build: build,
-    act: (bloc) async {
-      bloc.add(const ProductsSearchEvent.queryChanged('phone'));
+    act: (cubit) async {
+      cubit.search('phone');
       await Future<void>.delayed(pause);
-      expect(bloc.state.results.hasFailedEmpty, isTrue);
+      expect(cubit.state.results.hasFailedEmpty, isTrue);
       answer('phone', page([phone]));
-      bloc.add(const ProductsSearchEvent.retried());
+      await cubit.retry();
     },
-    wait: const Duration(milliseconds: 50),
-    verify: (bloc) => expect(bloc.state.results.items, [phone]),
+    verify: (cubit) => expect(cubit.state.results.items, [phone]),
   );
+
+  test('closing drops a search still waiting for the pause', () async {
+    final cubit = build()..search('phone');
+    await cubit.close();
+    await Future<void>.delayed(pause);
+
+    verifyZeroInteractions(searchProducts);
+  });
 }

@@ -11,11 +11,10 @@ typedef PageFetcher<T> = Future<Result<PageResult<T>>> Function(
 );
 
 /// Receives every new [PaginationState]: a cubit passes
-/// `(page) => safeEmit(state.copyWith(products: page))`, a bloc handler
-/// `(page) => emit(state.copyWith(results: page))`.
+/// `(page) => safeEmit(state.copyWith(products: page))`.
 typedef PageEmitter<T> = void Function(PaginationState<T> state);
 
-/// Loads a list page by page for a cubit or a bloc and keeps its
+/// Loads a list page by page for a cubit and keeps its
 /// [PaginationState]: the items, the status of the first page and of the
 /// next one, whether more exist, and why the last load failed.
 ///

@@ -8,7 +8,7 @@ import 'package:flutter_starter/features/products/domain/usecases/get_products_u
 import 'package:flutter_starter/features/products/domain/usecases/search_products_use_case.dart';
 import 'package:flutter_starter/features/products/presentation/product_details/cubit/product_details_cubit.dart';
 import 'package:flutter_starter/features/products/presentation/products/cubit/products_cubit.dart';
-import 'package:flutter_starter/features/products/presentation/products_search/bloc/products_search_bloc.dart';
+import 'package:flutter_starter/features/products/presentation/products_search/cubit/products_search_cubit.dart';
 
 /// Called once by `configureDependencies` (lib/app/di/injection.dart).
 void registerProductsDependencies() {
@@ -32,8 +32,8 @@ void registerProductsDependencies() {
 
   // Presentation
   sl.registerFactory<ProductsCubit>(() => ProductsCubit(getProducts: sl()));
-  sl.registerFactory<ProductsSearchBloc>(
-    () => ProductsSearchBloc(searchProducts: sl()),
+  sl.registerFactory<ProductsSearchCubit>(
+    () => ProductsSearchCubit(searchProducts: sl()),
   );
   sl.registerFactoryParam<ProductDetailsCubit, int, void>(
     (productId, _) =>

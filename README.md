@@ -34,7 +34,7 @@ drifting.
   colored debug logs of every HTTP call (secrets masked), every state
   change (field by field) and every navigation; session handling with
   secure token storage; route guard; Hive cache; a `PaginationController`
-  for paged lists; search as you type (a Bloc with debounce); skeleton
+  for paged lists; search as you type (a Cubit with a debounce); skeleton
   loading; an OTP field; light and dark themes from design tokens; English
   and Arabic with right-to-left layout; asset constants generated from
   `assets/`; app icon and native launch screen generation; environment
@@ -76,7 +76,7 @@ test account).
 | `make assets` | regenerate `AppImages`/`AppIcons` after changing `assets/` |
 | `make check` | format check, analyzer, structure rules, tests |
 | `make feature name=orders entity=Order` | scaffold a feature |
-| `make screen feature=orders name=order_details` | scaffold a screen (`kind=bloc` for a Bloc) |
+| `make screen feature=orders name=order_details` | scaffold a screen |
 | `make integrate name=<id>` | install an integration (no name: list) |
 | `make icons` / `make splash` | regenerate the app icon / native launch screen |
 | `make run ENV=dev` | run with `env/<ENV>.json` |
@@ -97,7 +97,7 @@ lib/
     └── <feature>/
         ├── domain/         entities · repository interfaces · use cases
         ├── data/           models · data sources · repository impls
-        ├── presentation/   <screen>/ (screen, cubit/ or bloc/, widgets/) · shared/
+        ├── presentation/   <screen>/ (screen, cubit/, widgets/) · shared/
         └── di/             <feature>_dependencies.dart
 test/   mirrors lib/
 tool/   check_structure.dart · scaffold.dart · integrate.dart · assets.dart
@@ -243,7 +243,7 @@ language with `/add-language`.
 
 ## Tech stack
 
-flutter_bloc · bloc_concurrency · go_router + go_router_builder · get_it · dio · hive_ce ·
+flutter_bloc · go_router + go_router_builder · get_it · dio · hive_ce ·
 flutter_secure_storage · freezed · json_serializable · cached_network_image ·
 skeletonizer · pinput · intl · material_ui · flutter_launcher_icons ·
 flutter_native_splash · bloc_test · mocktail · integration_test

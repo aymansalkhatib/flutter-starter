@@ -55,8 +55,9 @@ markers: they are the checklist for step 3.
    `toEntity()` returns `PageResult<T>` (`hasMore`, `total`, `nextCursor`),
    a use case taking offset/limit (or page, or cursor), and a cubit built
    on `PaginationController` like `ProductsCubit` (`load`, `loadMore`,
-   `retry`; `AppInfiniteScroll`, `AppLoadMoreFooter`). Search: a Bloc like
-   `ProductsSearchBloc` (debounce, cancel the previous request).
+   `retry`; `AppInfiniteScroll`, `AppLoadMoreFooter`). Search: a cubit like
+   `ProductsSearchCubit` (a `Debouncer`; a new query resets the controller
+   and the data source cancels the previous request).
    For offline support add
    `<feature>_local_data_source.dart` and the cache-fallback strategy (copy
    the pattern of `ProductsRepositoryImpl`).

@@ -1,7 +1,7 @@
 # CLAUDE.md: flutter_starter
 
 Flutter starter for Android and iOS: Clean Architecture (feature-first),
-Cubit (Bloc when events need rules), typed go_router routes, get_it, Dio,
+Cubit (no Blocs), typed go_router routes, get_it, Dio,
 Hive CE, freezed, gen-l10n
 (English + Arabic, RTL). Flutter 3.47 / Dart 3.13; Material comes from the
 `material_ui` package.
@@ -23,7 +23,7 @@ silently picking one. Security wins over everything else.
 | `make check` | definition of done: format, analyze, structure, tests |
 | `make structure` | the project rules only (fast) |
 | `make feature name=orders entity=Order` | scaffold a feature, then follow `/new-feature` |
-| `make screen feature=orders name=order_details` | scaffold a screen (`kind=bloc` for a Bloc), then follow `/new-screen` |
+| `make screen feature=orders name=order_details` | scaffold a screen, then follow `/new-screen` |
 | `make integrate name=<id>` | install an integration (no name: list them), then follow `/add-<id>` |
 | `make icons` / `make splash` | regenerate app icons / native launch screen from `assets/branding/` |
 | `make run ENV=dev` | run the app with `env/dev.json` |
@@ -42,7 +42,7 @@ lib/
 │   ├── di/injection.dart     opens storage, registers core + each feature
 │   └── router/               app_routes.dart (typed routes), app_router.dart (guard)
 ├── core/                     feature-agnostic building blocks
-│   ├── bloc/                 ViewStatus, safeEmit, AppBlocObserver (state diffs), event transformers
+│   ├── bloc/                 ViewStatus, safeEmit, AppBlocObserver (state diffs)
 │   ├── config/env.dart       --dart-define values (env/*.json)
 │   ├── domain/               Result, Failure, UseCase, PageResult, LocalFile, TransferProgress, CancelSignal
 │   ├── error/                guard(), exceptions
@@ -54,7 +54,7 @@ lib/
 │   ├── settings/             AppSettingsCubit (theme mode, language)
 │   ├── storage/              PreferencesStore, CacheStore (Hive), SecureStore
 │   ├── theme/                AppColors (+ brandGradient), AppSpacing, AppRadius, AppDurations, AppFonts, AppTheme, app_assets.dart (generated: AppImages...)
-│   ├── utils/                Validators, toLatinDigits
+│   ├── utils/                Validators, toLatinDigits, Debouncer
 │   └── widgets/              design system: App* widgets (catalog in .claude/rules/design-system.md)
 └── features/                 auth · products · settings · splash · not_found
 test/   mirrors lib/ (+ helpers/)   integration_test/ + test_driver/   end-to-end (make e2e)
@@ -63,8 +63,8 @@ assets/ images/, icons/, animations/ (bundled), fonts/, branding/ (icon, splash 
 ```
 
 Reference implementations: `products` (a list with `PaginationController`,
-skeleton, cache fallback, route parameter, gallery, reviews; search as a
-Bloc with debounce, cancelled stale requests and paged results), `auth`
+skeleton, cache fallback, route parameter, gallery, reviews; search as you
+type: a cubit with a `Debouncer`, stale results dropped, paged results), `auth`
 (form, access and refresh tokens), `settings` (app-wide cubit, confirm
 dialog, cross-feature use case), `splash` (brand entrance).
 
@@ -78,9 +78,9 @@ dialog, cross-feature use case), `splash` (brand entrance).
    items each get their own file.
 3. **Widgets**: one public widget per file, named after the file; no private
    widget classes; no methods that return widgets.
-4. **State**: one cubit (or a bloc, when events need rules) per screen;
-   freezed state with one `ViewStatus` per operation; `safeEmit` in cubits;
-   no UI types in either; paginated lists through `PaginationController`.
+4. **State**: one cubit per screen, no Blocs; freezed state with one
+   `ViewStatus` per operation; `safeEmit` in cubits; no UI types in cubits
+   or states; paginated lists through `PaginationController`.
 5. **Errors**: repositories wrap everything in `guard()` and return
    `Result<T>`; use cases exist for every operation; failures reach the UI
    as `failure.message(context.l10n)`.
@@ -110,7 +110,6 @@ dialog, cross-feature use case), `splash` (brand entrance).
 | `<feature>_dependencies.dart` | `registerProductsDependencies()` | `di/` |
 | `<screen>_screen.dart` | `ProductsScreen` | `presentation/<screen>/` |
 | `<screen>_cubit.dart`, `<screen>_state.dart` | `ProductsCubit`, `ProductsState` | `presentation/<screen>/cubit/` |
-| `<screen>_bloc.dart`, `<screen>_event.dart`, `<screen>_state.dart` | `ProductsSearchBloc`, `ProductsSearchEvent` | `presentation/<screen>/bloc/` |
 | `<screen>_<part>.dart` | `ProductsAppBar`, `ProductsBody`, `ProductsHeader` | `presentation/<screen>/widgets/` |
 | `<entity>_card/_tile/_item.dart` | `ProductCard` (pure item) | `presentation/<screen>/widgets/` |
 | `app_<name>.dart` | `AppButton` | `core/widgets/` |

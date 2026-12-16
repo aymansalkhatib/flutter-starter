@@ -14,9 +14,9 @@ Write this plan in your reply, then follow it:
 - **State**: data fields, one `ViewStatus` per operation, the actions (verbs)
   and the use cases they call. A paginated list: a `PaginationState<T>`
   field and a `PaginationController` (state-management rules).
-- **Cubit or Bloc**: a Cubit, unless the events need rules (search as you
-  type, latest-wins, ignore repeats, a queue): then a Bloc (table in
-  `.claude/rules/state-management.md`). Say which and why.
+- **Concurrency**: search as you type, latest wins, ignore repeats, a
+  queue: say which applies and how the cubit handles it (table in
+  `.claude/rules/state-management.md`; no Blocs).
 - **Slots**: app bar, body (always), bottom bar, FAB.
 - **Parts**: sections (L2), items (L3), dialogs/sheets, with the file name
   of each from the table in `.claude/rules/presentation.md`.
@@ -25,10 +25,9 @@ Write this plan in your reply, then follow it:
 ## 2. Generate
 
 ```
-make screen feature=<feature> name=<screen>            # Cubit
-make screen feature=<feature> name=<screen> kind=bloc  # Bloc + events
+make screen feature=<feature> name=<screen>
 ```
-Creates the screen, cubit (or bloc and events), state, app bar and body;
+Creates the screen, cubit, state, app bar and body;
 registers its factory; adds a typed route under home and a `<screen>Title`
 key.
 
@@ -41,9 +40,8 @@ key.
   Move the route under its real parent when Back should not go home.
 - **Cubit**: inject use cases (`required this._getOrder`), add the actions,
   `safeEmit` only.
-- **Bloc**: one event factory per action, each handler with its
-  transformer (`debounceRestartable`, `restartable`, `droppable`,
-  `sequential`); see `ProductsSearchBloc`.
+- **Search as you type**: a `Debouncer` in the cubit, cancelled in
+  `close()`; see `ProductsSearchCubit`.
 - **Body**: a state switch when the screen loads data (loading, failure,
   empty, `<screen>_content.dart`); otherwise the layout itself.
 - **Parts**: one file each; items stay pure (data in, callbacks out).
@@ -53,5 +51,5 @@ key.
 
 ## 4. Done
 
-Cubit (or bloc) test and body widget test added, translations done,
+Cubit test and body widget test added, translations done,
 `make check` green, no `TODO(scaffold)` left.

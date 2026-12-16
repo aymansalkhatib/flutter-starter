@@ -23,7 +23,7 @@ paths:
 |---|---|
 | Use case with logic | the rule (`sign_in_use_case_test.dart`: trims the username) |
 | Repository | mapping to entities, cache fallback, each failure path |
-| Cubit, Bloc | `blocTest`: emitted states for success, failure, re-entry guard; debounced events with `wait:` |
+| Cubit | `blocTest`: emitted states for success, failure, re-entry guard; debounced actions with `wait:` |
 | Body widget | each state renders the right view; retry calls the cubit |
 | Router guard | public, private, `from` validation (`app_router_test.dart`) |
 

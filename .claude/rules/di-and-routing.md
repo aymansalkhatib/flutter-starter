@@ -20,7 +20,7 @@ paths:
     (id, _) => OrderDetailsCubit(orderId: id, getOrder: sl()));
   ```
 - Lifetimes: data sources, repositories, use cases → `registerLazySingleton`;
-  cubits and blocs → `registerFactory` / `registerFactoryParam` [check], every one
+  cubits → `registerFactory` / `registerFactoryParam` [check], every one
   registered [check]. Register against the interface type.
 - `sl` is used only in DI files and in screen files (`BlocProvider.create`).
 

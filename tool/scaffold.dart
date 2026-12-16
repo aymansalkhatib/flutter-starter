@@ -2,11 +2,10 @@
 // and wires them into DI, the router and the ARB files.
 //
 //   dart tool/scaffold.dart feature <feature> --entity <Entity>
-//   dart tool/scaffold.dart screen <feature> <screen> [--bloc]
+//   dart tool/scaffold.dart screen <feature> <screen>
 //
 // Or through make: `make feature name=orders entity=Order`,
-// `make screen feature=orders name=order_details` (add `kind=bloc` for a
-// Bloc instead of a Cubit).
+// `make screen feature=orders name=order_details`.
 //
 // The output compiles after `make gen`. Every place that needs a human or
 // agent decision is marked `TODO(scaffold)`; `make structure` lists them
@@ -21,10 +20,9 @@ Usage:
       model, remote data source, repository, use case, cubit, screen, DI,
       route and l10n keys.
 
-  dart tool/scaffold.dart screen <feature> <screen> [--bloc]
-      A screen inside an existing feature: screen, cubit (or with --bloc a
-      bloc and its events), state, app bar and body, registered in the
-      feature's DI and in the router.
+  dart tool/scaffold.dart screen <feature> <screen>
+      A screen inside an existing feature: screen, cubit, state, app bar
+      and body, registered in the feature's DI and in the router.
 
 Names: <feature> and <screen> in snake_case (plural for lists: orders,
 order_details); <Entity> in PascalCase (Order).''';
@@ -38,10 +36,6 @@ void main(List<String> args) {
       ),
       ['screen', final feature, final screen] => _scaffoldScreen(
         _Names(feature, screen: screen),
-      ),
-      ['screen', final feature, final screen, '--bloc'] => _scaffoldScreen(
-        _Names(feature, screen: screen),
-        bloc: true,
       ),
       _ => _fail(_usage),
     };
@@ -185,7 +179,7 @@ List<String> _scaffoldFeature(_Names n) {
   ];
 }
 
-List<String> _scaffoldScreen(_Names n, {bool bloc = false}) {
+List<String> _scaffoldScreen(_Names n) {
   final diPath = '${n.featureDir}/di/${n.feature}_dependencies.dart';
   if (!File(diPath).existsSync()) {
     throw _ScaffoldError(
@@ -196,20 +190,15 @@ List<String> _scaffoldScreen(_Names n, {bool bloc = false}) {
   if (Directory(n.screenDir).existsSync()) {
     throw _ScaffoldError('${n.screenDir} already exists.');
   }
-  final kind = bloc ? 'bloc' : 'cubit';
   final files = <String, String>{
-    '${n.screenDir}/${n.screen}_screen.dart': _blankScreen(n, kind: kind),
-    '${n.screenDir}/$kind/${n.screen}_state.dart': _blankState(n),
-    if (bloc) ...{
-      '${n.screenDir}/bloc/${n.screen}_event.dart': _blankEvent(n),
-      '${n.screenDir}/bloc/${n.screen}_bloc.dart': _blankBloc(n),
-    } else
-      '${n.screenDir}/cubit/${n.screen}_cubit.dart': _blankCubit(n),
+    '${n.screenDir}/${n.screen}_screen.dart': _blankScreen(n),
+    '${n.screenDir}/cubit/${n.screen}_state.dart': _blankState(n),
+    '${n.screenDir}/cubit/${n.screen}_cubit.dart': _blankCubit(n),
     '${n.screenDir}/widgets/${n.screen}_app_bar.dart': _appBar(n),
     '${n.screenDir}/widgets/${n.screen}_body.dart': _blankBody(n),
   };
   _writeAll(files);
-  final type = '${n.screenPascal}${bloc ? 'Bloc' : 'Cubit'}';
+  final type = '${n.screenPascal}Cubit';
   _edit(diPath, (source) {
     final end = source.lastIndexOf('}');
     final registration = '\n  sl.registerFactory<$type>($type.new);\n';
@@ -217,7 +206,7 @@ List<String> _scaffoldScreen(_Names n, {bool bloc = false}) {
       source.substring(0, end).trimRight() +
           registration +
           source.substring(end),
-      n.import('${n.screenDir}/$kind/${n.screen}_$kind.dart'),
+      n.import('${n.screenDir}/cubit/${n.screen}_cubit.dart'),
     );
   });
   return [
@@ -744,11 +733,11 @@ class ${n.screenPascal}AppBar extends StatelessWidget
 }
 ''';
 
-String _blankScreen(_Names n, {String kind = 'cubit'}) =>
+String _blankScreen(_Names n) =>
     '''
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_starter/core/di/service_locator.dart';
-import '${n.import('${n.screenDir}/$kind/${n.screen}_$kind.dart')}';
+import '${n.import('${n.screenDir}/cubit/${n.screen}_cubit.dart')}';
 import '${n.import('${n.screenDir}/widgets/${n.screen}_app_bar.dart')}';
 import '${n.import('${n.screenDir}/widgets/${n.screen}_body.dart')}';
 import 'package:material_ui/material_ui.dart';
@@ -760,7 +749,7 @@ class ${n.screenPascal}Screen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(
-      create: (_) => sl<${n.screenPascal}${kind == 'bloc' ? 'Bloc' : 'Cubit'}>(),
+      create: (_) => sl<${n.screenPascal}Cubit>(),
       child: const Scaffold(
         appBar: ${n.screenPascal}AppBar(),
         body: ${n.screenPascal}Body(),
@@ -794,41 +783,6 @@ import '${n.import('${n.screenDir}/cubit/${n.screen}_state.dart')}';
 class ${n.screenPascal}Cubit extends Cubit<${n.screenPascal}State> {
   // TODO(scaffold): inject the use cases this screen needs, add its actions.
   ${n.screenPascal}Cubit() : super(const ${n.screenPascal}State());
-}
-''';
-
-String _blankEvent(_Names n) =>
-    '''
-import 'package:freezed_annotation/freezed_annotation.dart';
-
-part '${n.screen}_event.freezed.dart';
-
-@freezed
-sealed class ${n.screenPascal}Event with _\$${n.screenPascal}Event {
-  // TODO(scaffold): one factory per user action or outside signal.
-  const factory ${n.screenPascal}Event.started() = ${n.screenPascal}Started;
-}
-''';
-
-String _blankBloc(_Names n) =>
-    '''
-import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_starter/core/bloc/event_transformers.dart';
-import '${n.import('${n.screenDir}/bloc/${n.screen}_event.dart')}';
-import '${n.import('${n.screenDir}/bloc/${n.screen}_state.dart')}';
-
-/// A Bloc, for events that need concurrency rules (see
-/// .claude/rules/state-management.md, "Cubit or Bloc").
-class ${n.screenPascal}Bloc extends Bloc<${n.screenPascal}Event, ${n.screenPascal}State> {
-  // TODO(scaffold): inject the use cases, handle each event with the
-  // transformer it needs: droppable, restartable, sequential,
-  // debounceRestartable (core/bloc/event_transformers.dart).
-  ${n.screenPascal}Bloc() : super(const ${n.screenPascal}State()) {
-    on<${n.screenPascal}Started>(
-      (event, emit) {},
-      transformer: droppable(),
-    );
-  }
 }
 ''';
 

@@ -15,8 +15,6 @@ presentation/<screen>/
 ├── <screen>_screen.dart          L0  route target: providers + Scaffold slots
 ├── cubit/<screen>_cubit.dart         state machine (optional for static screens)
 ├── cubit/<screen>_state.dart         its freezed state (required with a cubit)
-│   or, when events need rules (state-management.md, "Cubit or Bloc"):
-├── bloc/<screen>_bloc.dart, bloc/<screen>_event.dart, bloc/<screen>_state.dart
 └── widgets/
     ├── <screen>_listener.dart    L0  side effects of state changes
     ├── <screen>_app_bar.dart     L1  slot: AppBar, implements PreferredSizeWidget
@@ -38,7 +36,7 @@ promote to `core/widgets/app_*.dart`.
 
 ## Who may do what
 
-| Level | Scaffold | Cubit / bloc access | Navigation |
+| Level | Scaffold | Cubit access | Navigation |
 |---|---|---|---|
 | L0 `<screen>_screen.dart` | the only one [check] | creates it (`BlocProvider(create: (_) => sl<XCubit>()..load())`) | is the route target |
 | L0 `<screen>_listener.dart` | no | `BlocListener` + `listenWhen` [check] | after state changes |

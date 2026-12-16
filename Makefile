@@ -52,9 +52,9 @@ feature: ## Scaffold a feature: make feature name=orders entity=Order
 	@test -n "$(name)" -a -n "$(entity)" || { echo "Usage: make feature name=orders entity=Order"; exit 2; }
 	dart tool/scaffold.dart feature $(name) --entity $(entity)
 
-screen: ## Scaffold a screen: make screen feature=orders name=order_details [kind=bloc]
-	@test -n "$(feature)" -a -n "$(name)" || { echo "Usage: make screen feature=orders name=order_details [kind=bloc]"; exit 2; }
-	dart tool/scaffold.dart screen $(feature) $(name) $(if $(filter bloc,$(kind)),--bloc,)
+screen: ## Scaffold a screen: make screen feature=orders name=order_details
+	@test -n "$(feature)" -a -n "$(name)" || { echo "Usage: make screen feature=orders name=order_details"; exit 2; }
+	dart tool/scaffold.dart screen $(feature) $(name)
 
 integrate: ## Install an integration: make integrate name=push-notifications (no name: list)
 	dart tool/integrate.dart $(if $(name),$(name),list)

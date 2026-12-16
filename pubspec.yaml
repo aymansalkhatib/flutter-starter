@@ -14,7 +14,6 @@ dependencies:
   flutter_localizations:
     sdk: flutter
 
-  bloc_concurrency: ^0.3.1
   cached_network_image: ^4.1.1
   # Font for CupertinoIcons: go_router depends on cupertino_ui, whose widgets
   # use it. Release builds keep only the glyphs in use.
@@ -32,7 +31,6 @@ dependencies:
   material_ui: ^1.14.0
   pinput: ^7.0.0
   skeletonizer: ^3.0.0
-  stream_transform: ^2.1.1
 
 dev_dependencies:
   flutter_driver:

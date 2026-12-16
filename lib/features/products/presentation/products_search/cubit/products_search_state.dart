@@ -8,7 +8,7 @@ part 'products_search_state.freezed.dart';
 abstract class ProductsSearchState with _$ProductsSearchState {
   const factory ProductsSearchState({
     /// The searched text, trimmed. Shorter than
-    /// `ProductsSearchBloc.minQueryLength`: nothing is searched.
+    /// `ProductsSearchCubit.minQueryLength`: nothing is searched.
     @Default('') String query,
 
     /// The results, page by page.

@@ -292,7 +292,7 @@ Iterable<_Violation> _checkFeatureFiles(_Project project) sync* {
 }
 
 // ---------------------------------------------------------------------------
-// P01-P10: screen folders and the screen anatomy
+// P01-P09: screen folders and the screen anatomy
 
 Iterable<_Violation> _checkScreens(_Project project) sync* {
   final screens = <String, Set<String>>{}; // screen dir → files inside
@@ -326,9 +326,6 @@ Iterable<_Violation> _checkScreens(_Project project) sync* {
         rest == '${screen}_screen.dart' ||
         rest == 'cubit/${screen}_cubit.dart' ||
         rest == 'cubit/${screen}_state.dart' ||
-        rest == 'bloc/${screen}_bloc.dart' ||
-        rest == 'bloc/${screen}_event.dart' ||
-        rest == 'bloc/${screen}_state.dart' ||
         (s.length == 7 && s[5] == 'widgets');
     if (!valid) {
       yield _Violation(
@@ -336,23 +333,18 @@ Iterable<_Violation> _checkScreens(_Project project) sync* {
         0,
         'P03',
         'A screen folder holds ${screen}_screen.dart, '
-            'cubit/${screen}_{cubit,state}.dart or '
-            'bloc/${screen}_{bloc,event,state}.dart, and widgets/ only.',
+            'cubit/${screen}_{cubit,state}.dart and widgets/ only (no Blocs: '
+            'state-management rules).',
       );
     }
   }
   for (final MapEntry(key: dir, value: files) in screens.entries) {
     final screen = dir.split('/').last;
     final hasCubit = files.contains('cubit/${screen}_cubit.dart');
-    final hasBloc = files.contains('bloc/${screen}_bloc.dart');
     for (final required in [
       '${screen}_screen.dart',
       'widgets/${screen}_body.dart',
       if (hasCubit) 'cubit/${screen}_state.dart',
-      if (hasBloc) ...[
-        'bloc/${screen}_event.dart',
-        'bloc/${screen}_state.dart',
-      ],
     ]) {
       if (!files.contains(required)) {
         yield _Violation(
@@ -360,18 +352,9 @@ Iterable<_Violation> _checkScreens(_Project project) sync* {
           0,
           'P04',
           'Every screen has ${screen}_screen.dart and widgets/'
-              '${screen}_body.dart; a cubit comes with its state file, a '
-              'bloc with its event and state files.',
+              '${screen}_body.dart; a cubit comes with its state file.',
         );
       }
-    }
-    if (hasCubit && hasBloc) {
-      yield _Violation(
-        dir,
-        0,
-        'P10',
-        'A screen has one cubit or one bloc, not both.',
-      );
     }
   }
 
@@ -584,9 +567,7 @@ Iterable<_Violation> _checkImports(_Project project) sync* {
       if (layer == 'presentation' && notInPresentation.any(import.startsWith)) {
         yield v('I07', 'presentation/ reaches data only through use cases.');
       }
-      final inCubit =
-          file.segments.length > 6 &&
-          (file.segments[5] == 'cubit' || file.segments[5] == 'bloc');
+      final inCubit = file.segments.length > 6 && file.segments[5] == 'cubit';
       final notInCubit = [
         'package:material_ui/',
         'package:flutter/widgets.dart',
@@ -596,7 +577,7 @@ Iterable<_Violation> _checkImports(_Project project) sync* {
         '${app}router/',
       ];
       if (inCubit && notInCubit.any(import.startsWith)) {
-        yield v('I08', 'Cubits and blocs are pure: no widgets, no navigation.');
+        yield v('I08', 'Cubits are pure: no widgets, no navigation.');
       }
       final screen = _screenOf(file);
       final isItem =
@@ -703,26 +684,21 @@ Iterable<_Violation> _checkCode(_Project project) sync* {
         );
       }
     }
-    final inCubit = file.segments.contains('cubit');
-    final inBloc = file.isFeature && file.segments.contains('bloc');
-    if (inCubit) {
-      // A bloc's handlers emit through their Emitter, which is safe.
+    if (file.segments.contains('cubit')) {
       yield* _matchLines(
         file,
         RegExp(r'\bemit\('),
         'C05',
         'Cubits call safeEmit, never emit.',
       );
-    }
-    if (inCubit || inBloc) {
       yield* _matchLines(
         file,
         RegExp(
           r'\b(?:BuildContext|TextEditingController|GlobalKey|FocusNode)\b',
         ),
         'C06',
-        'Cubits and blocs hold no UI objects: forms own controllers, widgets '
-            'own context.',
+        'Cubits hold no UI objects: forms own controllers, widgets own '
+            'context.',
       );
     }
   }
@@ -765,7 +741,7 @@ Iterable<_Violation> _checkWiring(_Project project) sync* {
         );
       }
       final singletonCubit = RegExp(
-        r'register(?:Lazy)?Singleton<(\w+(?:Cubit|Bloc))>',
+        r'register(?:Lazy)?Singleton<(\w+Cubit)>',
       );
       for (final match in singletonCubit.allMatches(di.content)) {
         yield _Violation(
@@ -778,9 +754,7 @@ Iterable<_Violation> _checkWiring(_Project project) sync* {
       }
     }
     for (final cubit in project.inFeatures().where(
-      (f) =>
-          f.feature == feature &&
-          (f.name.endsWith('_cubit.dart') || f.name.endsWith('_bloc.dart')),
+      (f) => f.feature == feature && f.name.endsWith('_cubit.dart'),
     )) {
       final type = _pascal(cubit.stem);
       if (di == null || !di.content.contains('<$type')) {

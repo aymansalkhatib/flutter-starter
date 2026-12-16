@@ -5,13 +5,13 @@ import 'package:material_ui/material_ui.dart';
 
 /// A search box: magnifier, [hint], a clear button while there is text, and
 /// the keyboard's search key. [onChanged] fires on every keystroke: wait
-/// for a pause in the bloc (`debounceRestartable`), not here.
+/// for a pause in the cubit (`Debouncer`), not here.
 ///
 /// ```dart
 /// AppSearchField(
 ///   hint: l10n.productsSearchHint,
 ///   autofocus: true,
-///   onChanged: (text) => bloc.add(ProductsSearchQueryChanged(text)),
+///   onChanged: context.read<ProductsSearchCubit>().search,
 /// )
 /// ```
 class AppSearchField extends StatefulWidget {

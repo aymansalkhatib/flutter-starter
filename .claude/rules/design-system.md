@@ -30,7 +30,7 @@ Buttons, inputs, cards, app bars, dialogs, snackbars are styled once in
 |---|---|
 | `AppButton` | every button: primary, secondary, text; icon; loading |
 | `AppTextField` | form fields; password toggle; validation on unfocus |
-| `AppSearchField` | search boxes: magnifier, clear button, search key; debounce in the bloc, not here |
+| `AppSearchField` | search boxes: magnifier, clear button, search key; debounce in the cubit (`Debouncer`), not here |
 | `AppOtpField` | one-time codes: paste, SMS autofill, digits only (Arabic ٠-٩ converted), left to right; `obscureText`, `readOnly`, `validator` inside a `Form` |
 | `AppNetworkImage` | network images with cache and fade-in; empty URL = plain box; `fallbackAsset`, then `fallbackName` (initials) when missing or broken; `canPreview`: long-press opens it full screen |
 | `AppInitialsAvatar` | initials in a circle for people or items without a picture |

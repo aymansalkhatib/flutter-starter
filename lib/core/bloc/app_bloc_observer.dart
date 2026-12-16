@@ -30,8 +30,7 @@ enum BlocLogLevel {
 /// BLOC  ⊕ ProductsCubit
 /// BLOC  ◆ ProductsCubit
 ///         products.status: initial → loading
-/// BLOC  ◇ ProductsSearchBloc ← ProductsSearchQueryChanged(query: phone)
-/// BLOC  ◆ ProductsSearchBloc ⇐ ProductsSearchQueryChanged
+/// BLOC  ◆ ProductsSearchCubit
 ///         results.items: [] → [10 items]
 /// BLOC  ⊖ ProductsCubit
 /// ```

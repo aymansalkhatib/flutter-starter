@@ -4,8 +4,7 @@ import 'package:flutter_starter/core/pagination/pagination_state.dart';
 import 'package:flutter_starter/core/widgets/app_infinite_scroll.dart';
 import 'package:flutter_starter/core/widgets/app_load_more_footer.dart';
 import 'package:flutter_starter/features/products/domain/entities/product.dart';
-import 'package:flutter_starter/features/products/presentation/products_search/bloc/products_search_bloc.dart';
-import 'package:flutter_starter/features/products/presentation/products_search/bloc/products_search_event.dart';
+import 'package:flutter_starter/features/products/presentation/products_search/cubit/products_search_cubit.dart';
 import 'package:flutter_starter/features/products/presentation/products_search/widgets/products_search_header.dart';
 import 'package:flutter_starter/features/products/presentation/shared/widgets/product_grid.dart';
 import 'package:material_ui/material_ui.dart';
@@ -20,9 +19,9 @@ class ProductsSearchResults extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final bloc = context.read<ProductsSearchBloc>();
+    final cubit = context.read<ProductsSearchCubit>();
     return AppInfiniteScroll(
-      onLoadMore: () => bloc.add(const ProductsSearchEvent.nextPageRequested()),
+      onLoadMore: cubit.loadMore,
       child: CustomScrollView(
         keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
         slivers: [
@@ -37,7 +36,7 @@ class ProductsSearchResults extends StatelessWidget {
           ),
           AppLoadMoreFooter(
             status: page.nextPageStatus,
-            onRetry: () => bloc.add(const ProductsSearchEvent.retried()),
+            onRetry: cubit.retry,
           ),
         ],
       ),
