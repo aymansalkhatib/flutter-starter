@@ -1,0 +1,25 @@
+@TypedGoRoute<PhoneSignInRoute>(path: '/phone-sign-in')
+class PhoneSignInRoute extends GoRouteData with $PhoneSignInRoute {
+  const PhoneSignInRoute();
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      const PhoneSignInScreen();
+}
+
+/// The phone number travels as `extra`, not in the URL, so it never shows
+/// in router logs or a browser's history. Without it, back to the number.
+@TypedGoRoute<VerifyOtpRoute>(path: '/verify-otp')
+class VerifyOtpRoute extends GoRouteData with $VerifyOtpRoute {
+  const VerifyOtpRoute({this.$extra});
+
+  final String? $extra;
+
+  @override
+  String? redirect(BuildContext context, GoRouterState state) =>
+      $extra == null ? const PhoneSignInRoute().location : null;
+
+  @override
+  Widget build(BuildContext context, GoRouterState state) =>
+      VerifyOtpScreen(phone: $extra ?? '');
+}

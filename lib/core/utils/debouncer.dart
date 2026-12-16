@@ -1,44 +1,36 @@
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
-
-/// Delays execution of an action until [duration] has passed without a new call.
+/// Runs an action once calls stop coming for [duration]: each call
+/// replaces the action still waiting. For search as you type, in the
+/// cubit:
 ///
-/// Usage:
 /// ```dart
-/// final _debouncer = Debouncer(duration: const Duration(milliseconds: 500));
+/// final _debouncer = Debouncer(const Duration(milliseconds: 350));
 ///
-/// void onSearchChanged(String query) {
-///   _debouncer(() => search(query));
-/// }
+/// void search(String text) => _debouncer(() => _runSearch(text));
 ///
 /// @override
-/// void dispose() {
-///   _debouncer.dispose();
-///   super.dispose();
+/// Future<void> close() {
+///   _debouncer.cancel();
+///   return super.close();
 /// }
 /// ```
-class Debouncer {
-  Debouncer({this.duration = const Duration(milliseconds: 500)});
+final class Debouncer {
+  Debouncer(this.duration);
 
   final Duration duration;
 
   Timer? _timer;
 
-  bool get isActive => _timer?.isActive ?? false;
-
-  /// Schedules [action] after [duration]. Cancels any pending call.
-  void call(VoidCallback action) {
+  void call(void Function() action) {
     _timer?.cancel();
     _timer = Timer(duration, action);
   }
 
-  /// Cancels any pending call.
+  /// Drops the action still waiting, if any. Call it from `close()`, so no
+  /// action runs after the cubit is gone.
   void cancel() {
     _timer?.cancel();
     _timer = null;
   }
-
-  /// Cancels any pending call and releases resources.
-  void dispose() => cancel();
 }

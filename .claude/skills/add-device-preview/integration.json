@@ -1,0 +1,99 @@
+{
+  "id": "device-preview",
+  "title": "Device Preview: device frames, locales, text scale and screenshots while developing",
+  "packages": [
+    "device_preview:^1.3.1",
+    "path_provider:^2.1.6",
+    "permission_handler:^12.0.1"
+  ],
+  "files": {
+    "templates/device_preview_app.dart.tmpl": "lib/app/device_preview/device_preview_app.dart",
+    "templates/device_preview_screenshot_tool.dart.tmpl": "lib/app/device_preview/device_preview_screenshot_tool.dart",
+    "templates/screenshot_storage.dart.tmpl": "lib/app/device_preview/screenshot_storage.dart",
+    "templates/device_preview_screenshot_tool_test.dart.tmpl": "test/app/device_preview/device_preview_screenshot_tool_test.dart"
+  },
+  "edits": [
+    {
+      "file": "lib/app/bootstrap.dart",
+      "replace": [
+        {
+          "from": "  runApp(const App());",
+          "to": "  // Device Preview: `make preview`, never in release builds.\n  runApp(\n    DevicePreviewApp.enabled ? const DevicePreviewApp() : const App(),\n  );"
+        }
+      ],
+      "imports": [
+        "package:{{package}}/app/device_preview/device_preview_app.dart"
+      ]
+    },
+    {
+      "file": "lib/core/config/env.dart",
+      "beforeLastBrace": [
+        "  /// Runs the app inside Device Preview in debug and profile builds:",
+        "  /// `make preview` (installed by /add-device-preview).",
+        "  static const bool devicePreview = bool.fromEnvironment('DEVICE_PREVIEW');"
+      ]
+    },
+    {
+      "file": "Makefile",
+      "replace": [
+        {
+          "from": " run build-apk",
+          "to": " run preview build-apk"
+        },
+        {
+          "from": "build-apk: ## Release APK",
+          "to": "preview: ## Run inside Device Preview (frames, locales, screenshot button)\n\t$(FLUTTER) run --dart-define-from-file=env/$(ENV).json --dart-define=DEVICE_PREVIEW=true\n\nbuild-apk: ## Release APK"
+        }
+      ]
+    },
+    {
+      "file": ".vscode/launch.json",
+      "replace": [
+        {
+          "from": "    {\n      \"name\": \"prod (profile)\",",
+          "to": "    {\n      \"name\": \"dev (device preview)\",\n      \"request\": \"launch\",\n      \"type\": \"dart\",\n      \"program\": \"lib/main.dart\",\n      \"args\": [\n        \"--dart-define-from-file=env/dev.json\",\n        \"--dart-define=DEVICE_PREVIEW=true\"\n      ]\n    },\n    {\n      \"name\": \"prod (profile)\","
+        }
+      ]
+    },
+    {
+      "file": "CLAUDE.md",
+      "replace": [
+        {
+          "from": "| `make e2e` |",
+          "to": "| `make preview` | run inside Device Preview: frames, locales, text scale, screenshots (never in release) |\n| `make e2e` |"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/debug/AndroidManifest.xml",
+      "replace": [
+        {
+          "from": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">",
+          "to": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"\n    xmlns:tools=\"http://schemas.android.com/tools\">"
+        },
+        {
+          "from": "    <uses-permission android:name=\"android.permission.INTERNET\"/>\n</manifest>",
+          "to": "    <uses-permission android:name=\"android.permission.INTERNET\"/>\n\n    <!-- Device Preview screenshots (make preview) go to Download/<app>/screenshots.\n         Debug and profile builds only: a release build never asks for storage.\n         Asked only when Android refuses the write (see ScreenshotStorage). -->\n    <uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\" android:maxSdkVersion=\"32\"/>\n    <uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\" android:maxSdkVersion=\"32\"/>\n    <uses-permission android:name=\"android.permission.MANAGE_EXTERNAL_STORAGE\" tools:ignore=\"ScopedStorage\"/>\n    <!-- Android 10 writes to Download only with legacy storage. -->\n    <application android:requestLegacyExternalStorage=\"true\"/>\n</manifest>"
+        }
+      ]
+    },
+    {
+      "file": "android/app/src/profile/AndroidManifest.xml",
+      "replace": [
+        {
+          "from": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\">",
+          "to": "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\"\n    xmlns:tools=\"http://schemas.android.com/tools\">"
+        },
+        {
+          "from": "    <uses-permission android:name=\"android.permission.INTERNET\"/>\n</manifest>",
+          "to": "    <uses-permission android:name=\"android.permission.INTERNET\"/>\n\n    <!-- Device Preview screenshots (make preview) go to Download/<app>/screenshots.\n         Debug and profile builds only: a release build never asks for storage.\n         Asked only when Android refuses the write (see ScreenshotStorage). -->\n    <uses-permission android:name=\"android.permission.READ_EXTERNAL_STORAGE\" android:maxSdkVersion=\"32\"/>\n    <uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\" android:maxSdkVersion=\"32\"/>\n    <uses-permission android:name=\"android.permission.MANAGE_EXTERNAL_STORAGE\" tools:ignore=\"ScopedStorage\"/>\n    <!-- Android 10 writes to Download only with legacy storage. -->\n    <application android:requestLegacyExternalStorage=\"true\"/>\n</manifest>"
+        }
+      ]
+    }
+  ],
+  "manualSteps": [
+    "Run it: make preview (or the \"dev (device preview)\" launch configuration in VS Code).",
+    "Screenshots: the \"Screenshots\" section of the panel saves to Download/<app>/screenshots on Android (asks for storage access only if Android refuses), to the app's Documents folder on iOS.",
+    "Release builds never include the preview: DevicePreviewApp.enabled is false there."
+  ]
+}

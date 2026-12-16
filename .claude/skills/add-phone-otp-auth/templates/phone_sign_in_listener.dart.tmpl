@@ -1,0 +1,32 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:{{package}}/app/router/app_routes.dart';
+import 'package:{{package}}/core/l10n/failure_message.dart';
+import 'package:{{package}}/core/l10n/l10n.dart';
+import 'package:{{package}}/core/widgets/app_snackbar.dart';
+import 'package:{{package}}/features/auth/presentation/phone_sign_in/cubit/phone_sign_in_cubit.dart';
+import 'package:{{package}}/features/auth/presentation/phone_sign_in/cubit/phone_sign_in_state.dart';
+
+/// Opens the code screen once the code is sent; reports failures.
+class PhoneSignInListener extends StatelessWidget {
+  const PhoneSignInListener({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<PhoneSignInCubit, PhoneSignInState>(
+      listenWhen: (previous, current) => previous.status != current.status,
+      listener: (context, state) {
+        final phone = state.phone;
+        final failure = state.failure;
+        if (state.status.isSuccess && phone != null) {
+          VerifyOtpRoute($extra: phone).push<void>(context);
+        } else if (state.status.isFailure && failure != null) {
+          AppSnackbar.showError(context, failure.message(context.l10n));
+        }
+      },
+      child: child,
+    );
+  }
+}

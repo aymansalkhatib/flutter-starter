@@ -1,0 +1,13 @@
+# Native launch screen, shown while Flutter starts. Its color matches the
+# top of `AppColors.brandGradient`, so the Flutter splash takes over without
+# a flash. Replace the logos in assets/branding/, then run `make splash`.
+flutter_native_splash:
+  color: "#007A3D"
+  image: assets/branding/splash_logo.png              # 768x768, shown at 192dp
+  android_12:
+    color: "#007A3D"
+    icon_background_color: "#007A3D"
+    image: assets/branding/splash_logo_android12.png  # 1152x1152, artwork in the central 768px circle
+  android: true
+  ios: true
+  web: false

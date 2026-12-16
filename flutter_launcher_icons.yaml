@@ -1,0 +1,13 @@
+# App icon for Android and iOS. Replace the images in assets/branding/ with
+# the client's artwork (same names and sizes), then run `make icons`.
+flutter_launcher_icons:
+  image_path: "assets/branding/app_icon.png"        # 1024x1024, no transparency (iOS)
+  android: true
+  ios: true
+  remove_alpha_ios: true
+  min_sdk_android: 24
+  # Android adaptive icon: 1024x1024 layers, artwork inside the central 66%.
+  adaptive_icon_background: "assets/branding/app_icon_background.png"
+  adaptive_icon_foreground: "assets/branding/app_icon_foreground.png"
+  # Android 13+ themed icon: white artwork on transparency.
+  adaptive_icon_monochrome: "assets/branding/app_icon_monochrome.png"

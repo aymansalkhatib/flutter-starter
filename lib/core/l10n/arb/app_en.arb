@@ -1,0 +1,156 @@
+{
+  "@@locale": "en",
+  "appTitle": "Flutter Starter",
+  "commonRetry": "Try again",
+  "commonCancel": "Cancel",
+  "commonUploading": "Uploading…",
+  "@commonUploading": {
+    "description": "Shown next to an upload progress bar while the size is not known yet."
+  },
+  "commonClear": "Clear",
+  "commonConfirm": "Confirm",
+  "commonShowPassword": "Show password",
+  "commonHidePassword": "Hide password",
+  "errorTitle": "Something went wrong",
+  "errorNoConnection": "No internet connection. Check your network and try again.",
+  "errorTimeout": "The server took too long to respond. Please try again.",
+  "errorUnauthorized": "Your session has expired. Please sign in again.",
+  "errorServer": "Something went wrong on our side. Please try again later.",
+  "errorFileTooLarge": "The file is too large.",
+  "errorFileTooLargeMax": "The file must be smaller than {max}.",
+  "@errorFileTooLargeMax": {
+    "placeholders": {
+      "max": {
+        "type": "String",
+        "example": "10 MB"
+      }
+    }
+  },
+  "errorCache": "Saved data could not be read.",
+  "errorUnexpected": "Something went wrong. Please try again.",
+  "validationRequired": "This field is required",
+  "validationEmail": "Enter a valid email address",
+  "validationMinLength": "{min, plural, =1{Must be at least 1 character} other{Must be at least {min} characters}}",
+  "@validationMinLength": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "notFoundTitle": "Page not found",
+  "notFoundMessage": "The page you are looking for does not exist.",
+  "notFoundAction": "Go to home",
+  "splashTagline": "A clean foundation for your next app",
+  "signInTitle": "Sign in",
+  "signInSubtitle": "Enter your credentials to continue",
+  "signInUsernameLabel": "Username",
+  "signInUsernameHint": "Enter your username",
+  "signInPasswordLabel": "Password",
+  "signInPasswordHint": "Enter your password",
+  "signInSubmit": "Sign in",
+  "productsTitle": "Products",
+  "productsCount": "{count, plural, =0{No products} =1{1 product} other{{count} products}}",
+  "@productsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productsSearchTooltip": "Search products",
+  "productsSearchHint": "Search products",
+  "productsSearchIdleTitle": "What are you looking for?",
+  "productsSearchIdleMessage": "Type at least 2 letters: a name, a brand or a category.",
+  "productsSearchEmptyTitle": "No results",
+  "productsSearchEmptyMessage": "Nothing matches “{query}”. Try another word.",
+  "@productsSearchEmptyMessage": {
+    "placeholders": {
+      "query": {
+        "type": "String",
+        "example": "phone"
+      }
+    }
+  },
+  "productsSearchResultCount": "{count, plural, =1{1 result} other{{count} results}}",
+  "@productsSearchResultCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "productsEmptyTitle": "No products yet",
+  "productsEmptyMessage": "Check back later, or try again now.",
+  "productDetailsTitle": "Product details",
+  "productDetailsDescription": "Description",
+  "productDetailsReviews": "{count, plural, =0{No reviews} =1{1 review} other{{count} reviews}}",
+  "@productDetailsReviews": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "settingsTitle": "Settings",
+  "settingsAppearanceSection": "Appearance",
+  "settingsThemeSystem": "System default",
+  "settingsThemeLight": "Light",
+  "settingsThemeDark": "Dark",
+  "settingsLanguageSection": "Language",
+  "settingsLanguageEnglish": "English",
+  "settingsLanguageArabic": "العربية",
+  "settingsAccountSection": "Account",
+  "settingsSignOut": "Sign out",
+  "settingsSignOutConfirmTitle": "Sign out?",
+  "settingsSignOutConfirmMessage": "You will need to sign in again to see your products.",
+  "commonLoading": "Loading",
+  "commonOtpLabel": "Verification code",
+  "commonViewFullScreen": "View full screen",
+  "timeJustNow": "Just now",
+  "timeMinutesAgo": "{count, plural, =1{1 minute ago} other{{count} minutes ago}}",
+  "@timeMinutesAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeHoursAgo": "{count, plural, =1{1 hour ago} other{{count} hours ago}}",
+  "@timeHoursAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "timeDaysAgo": "{count, plural, =1{Yesterday} other{{count} days ago}}",
+  "@timeDaysAgo": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "validationPhone": "Enter a valid phone number",
+  "validationMismatch": "The values do not match",
+  "validationMaxLength": "{max, plural, =1{Must be at most 1 character} other{Must be at most {max} characters}}",
+  "@validationMaxLength": {
+    "placeholders": {
+      "max": {
+        "type": "int"
+      }
+    }
+  },
+  "productDetailsImageLabel": "Image {index} of {count}",
+  "@productDetailsImageLabel": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      },
+      "count": {
+        "type": "int"
+      }
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "id": "media-upload",
+  "title": "Pick images (camera or gallery) and upload them with progress",
+  "packages": [
+    "image_picker:^1.2.4"
+  ],
+  "files": {
+    "templates/media_picker.dart.tmpl": "lib/core/media/media_picker.dart",
+    "templates/image_picker_media_picker.dart.tmpl": "lib/core/media/image_picker_media_picker.dart",
+    "templates/uploads_repository.dart.tmpl": "lib/features/uploads/domain/repositories/uploads_repository.dart",
+    "templates/upload_image_use_case.dart.tmpl": "lib/features/uploads/domain/usecases/upload_image_use_case.dart",
+    "templates/uploads_remote_data_source.dart.tmpl": "lib/features/uploads/data/datasources/uploads_remote_data_source.dart",
+    "templates/uploads_repository_impl.dart.tmpl": "lib/features/uploads/data/repositories/uploads_repository_impl.dart",
+    "templates/uploads_dependencies.dart.tmpl": "lib/features/uploads/di/uploads_dependencies.dart",
+    "templates/uploads_repository_impl_test.dart.tmpl": "test/features/uploads/data/repositories/uploads_repository_impl_test.dart"
+  },
+  "injection": {
+    "imports": [
+      "package:{{package}}/features/uploads/di/uploads_dependencies.dart"
+    ],
+    "lines": [
+      "registerUploadsDependencies();"
+    ]
+  },
+  "iosPlist": {
+    "NSCameraUsageDescription": "Take a photo to upload it.",
+    "NSPhotoLibraryUsageDescription": "Choose photos to upload them."
+  },
+  "manualSteps": [
+    "Backend: set the upload endpoint, form field and response field in uploads_remote_data_source.dart.",
+    "iOS: adjust the camera and photo library usage texts in Info.plist to say why this app needs them (App Review reads them).",
+    "Build the screen: its cubit injects MediaPicker and UploadImageUseCase; keep uploadStatus and uploadProgress (TransferProgress) in the state and a CancelSignal in the cubit; show AppUploadProgress (core) while it runs (see /add-media-upload)."
+  ]
+}

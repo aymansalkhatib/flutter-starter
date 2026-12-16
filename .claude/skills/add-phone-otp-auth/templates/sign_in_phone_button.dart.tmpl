@@ -1,0 +1,19 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:{{package}}/app/router/app_routes.dart';
+import 'package:{{package}}/core/l10n/l10n.dart';
+import 'package:{{package}}/core/widgets/app_button.dart';
+
+/// Opens the phone sign-in flow from the sign-in screen.
+class SignInPhoneButton extends StatelessWidget {
+  const SignInPhoneButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return AppButton(
+      label: context.l10n.signInWithPhone,
+      icon: Icons.phone_outlined,
+      variant: AppButtonVariant.text,
+      onPressed: () => const PhoneSignInRoute().push<void>(context),
+    );
+  }
+}

@@ -1,0 +1,33 @@
+import 'package:{{package}}/core/push/push_message.dart';
+
+/// Push notifications behind an interface, so the app and its tests never
+/// depend on Firebase directly. Implemented by `FirebasePushService`.
+abstract interface class PushService {
+  /// Sets everything up. False when push is unavailable here (Firebase not
+  /// configured yet, unsupported platform): the app then runs without it.
+  Future<bool> initialize();
+
+  /// Asks the user (iOS, Android 13+). True when notifications may show.
+  Future<bool> requestPermission();
+
+  /// Registers this app instance for messages; [registrations] then emits
+  /// the id the backend sends to (the Firebase Installation ID).
+  Future<void> register();
+
+  /// Stops messages to this app instance; [unregistrations] emits the id to
+  /// remove from the backend.
+  Future<void> unregister();
+
+  Stream<String> get registrations;
+
+  Stream<String> get unregistrations;
+
+  /// Messages received while the app is in the foreground (already shown).
+  Stream<PushMessage> get foregroundMessages;
+
+  /// Notifications the user tapped while the app was running.
+  Stream<PushMessage> get openedMessages;
+
+  /// The notification that launched the app, if any.
+  Future<PushMessage?> takeInitialMessage();
+}

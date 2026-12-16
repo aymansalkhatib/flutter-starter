@@ -1,0 +1,35 @@
+import 'package:image_picker/image_picker.dart';
+import 'package:{{package}}/core/domain/local_file.dart';
+import 'package:{{package}}/core/media/media_picker.dart';
+
+/// [MediaPicker] on image_picker: the Android photo picker (no storage
+/// permission needed) and the iOS picker or camera.
+class ImagePickerMediaPicker implements MediaPicker {
+  ImagePickerMediaPicker([ImagePicker? picker])
+    : _picker = picker ?? ImagePicker();
+
+  final ImagePicker _picker;
+
+  @override
+  Future<LocalFile?> pickImage({
+    MediaSource source = MediaSource.gallery,
+    double maxDimension = 2048,
+    int quality = 85,
+  }) async {
+    final file = await _picker.pickImage(
+      source: switch (source) {
+        MediaSource.camera => ImageSource.camera,
+        MediaSource.gallery => ImageSource.gallery,
+      },
+      maxWidth: maxDimension,
+      maxHeight: maxDimension,
+      imageQuality: quality,
+    );
+    if (file == null) return null;
+    return LocalFile(
+      path: file.path,
+      name: file.name,
+      sizeBytes: await file.length(),
+    );
+  }
+}

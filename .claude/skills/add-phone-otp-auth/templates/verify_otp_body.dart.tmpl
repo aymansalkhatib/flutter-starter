@@ -1,0 +1,33 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:{{package}}/core/theme/app_spacing.dart';
+import 'package:{{package}}/core/widgets/app_max_width.dart';
+import 'package:{{package}}/features/auth/presentation/verify_otp/widgets/verify_otp_code_field.dart';
+import 'package:{{package}}/features/auth/presentation/verify_otp/widgets/verify_otp_header.dart';
+import 'package:{{package}}/features/auth/presentation/verify_otp/widgets/verify_otp_resend_button.dart';
+
+class VerifyOtpBody extends StatelessWidget {
+  const VerifyOtpBody({required this.phone, super.key});
+
+  final String phone;
+
+  @override
+  Widget build(BuildContext context) {
+    return SafeArea(
+      child: SingleChildScrollView(
+        padding: AppSpacing.screen,
+        child: AppMaxWidth(
+          maxWidth: AppMaxWidth.form,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.xl,
+            children: [
+              VerifyOtpHeader(phone: phone),
+              const VerifyOtpCodeField(),
+              const VerifyOtpResendButton(),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}

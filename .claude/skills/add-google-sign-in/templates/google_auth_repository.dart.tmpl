@@ -1,0 +1,7 @@
+import 'package:{{package}}/core/domain/result.dart';
+
+abstract interface class GoogleAuthRepository {
+  /// Signs in with Google. `Ok(true)` when a session started, `Ok(false)`
+  /// when the user closed the account picker.
+  Future<Result<bool>> signIn();
+}

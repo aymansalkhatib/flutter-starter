@@ -1,0 +1,15 @@
+import 'package:{{package}}/core/domain/local_file.dart';
+
+enum MediaSource { camera, gallery }
+
+/// Picks images from the camera or the gallery. A device service: cubits
+/// may use it directly, then hand the [LocalFile] to an upload use case.
+abstract interface class MediaPicker {
+  /// Null when the user cancels. Large photos are scaled down to
+  /// [maxDimension] and recompressed, which keeps uploads fast.
+  Future<LocalFile?> pickImage({
+    MediaSource source = MediaSource.gallery,
+    double maxDimension = 2048,
+    int quality = 85,
+  });
+}

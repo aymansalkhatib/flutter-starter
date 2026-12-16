@@ -1,0 +1,129 @@
+{
+  "id": "google-sign-in",
+  "title": "Sign in with Google",
+  "packages": [
+    "google_sign_in:^7.2.0"
+  ],
+  "files": {
+    "templates/google_identity_remote_data_source.dart.tmpl": "lib/features/auth/data/datasources/google_identity_remote_data_source.dart",
+    "templates/google_auth_remote_data_source.dart.tmpl": "lib/features/auth/data/datasources/google_auth_remote_data_source.dart",
+    "templates/google_auth_repository.dart.tmpl": "lib/features/auth/domain/repositories/google_auth_repository.dart",
+    "templates/google_auth_repository_impl.dart.tmpl": "lib/features/auth/data/repositories/google_auth_repository_impl.dart",
+    "templates/sign_in_with_google_use_case.dart.tmpl": "lib/features/auth/domain/usecases/sign_in_with_google_use_case.dart",
+    "templates/sign_in_google_button.dart.tmpl": "lib/features/auth/presentation/sign_in/widgets/sign_in_google_button.dart",
+    "templates/google_auth_repository_impl_test.dart.tmpl": "test/features/auth/data/repositories/google_auth_repository_impl_test.dart"
+  },
+  "edits": [
+    {
+      "file": "lib/features/auth/presentation/sign_in/cubit/sign_in_cubit.dart",
+      "replace": [
+        {
+          "from": "SignInCubit({required this._signIn}) : super(const SignInState());",
+          "to": "SignInCubit({required this._signIn, required this._signInWithGoogle})\n    : super(const SignInState());"
+        },
+        {
+          "from": "  final SignInUseCase _signIn;",
+          "to": "  final SignInUseCase _signIn;\n  final SignInWithGoogleUseCase _signInWithGoogle;"
+        }
+      ],
+      "beforeLastBrace": [
+        "  /// Google's account picker, then the backend session. Closing the",
+        "  /// picker returns to the form without an error.",
+        "  Future<void> signInWithGoogle() async {",
+        "    if (state.status.isLoading) return;",
+        "    safeEmit(state.copyWith(status: ViewStatus.loading, failure: null));",
+        "    final result = await _signInWithGoogle(const NoParams());",
+        "    switch (result) {",
+        "      case Ok(value: true):",
+        "        safeEmit(state.copyWith(status: ViewStatus.success));",
+        "      case Ok():",
+        "        safeEmit(state.copyWith(status: ViewStatus.initial));",
+        "      case Err(:final failure):",
+        "        safeEmit(state.copyWith(status: ViewStatus.failure, failure: failure));",
+        "    }",
+        "  }"
+      ],
+      "imports": [
+        "package:{{package}}/core/domain/use_case.dart",
+        "package:{{package}}/features/auth/domain/usecases/sign_in_with_google_use_case.dart"
+      ]
+    },
+    {
+      "file": "lib/features/auth/di/auth_dependencies.dart",
+      "replace": [
+        {
+          "from": "sl.registerFactory<SignInCubit>(() => SignInCubit(signIn: sl()));",
+          "to": "sl.registerFactory<SignInCubit>(\n    () => SignInCubit(signIn: sl(), signInWithGoogle: sl()),\n  );"
+        }
+      ],
+      "beforeLastBrace": [
+        "  // Google sign-in (make integrate name=google-sign-in)",
+        "  sl.registerLazySingleton<GoogleIdentityRemoteDataSource>(",
+        "    GoogleIdentityRemoteDataSourceImpl.new,",
+        "  );",
+        "  sl.registerLazySingleton<GoogleAuthRemoteDataSource>(",
+        "    () => GoogleAuthRemoteDataSourceImpl(sl<PublicApiClient>()),",
+        "  );",
+        "  sl.registerLazySingleton<GoogleAuthRepository>(",
+        "    () => GoogleAuthRepositoryImpl(identity: sl(), remote: sl(), session: sl()),",
+        "  );",
+        "  sl.registerLazySingleton<SignInWithGoogleUseCase>(",
+        "    () => SignInWithGoogleUseCase(sl()),",
+        "  );"
+      ],
+      "imports": [
+        "package:{{package}}/features/auth/data/datasources/google_auth_remote_data_source.dart",
+        "package:{{package}}/features/auth/data/datasources/google_identity_remote_data_source.dart",
+        "package:{{package}}/features/auth/data/repositories/google_auth_repository_impl.dart",
+        "package:{{package}}/features/auth/domain/repositories/google_auth_repository.dart",
+        "package:{{package}}/features/auth/domain/usecases/sign_in_with_google_use_case.dart"
+      ]
+    },
+    {
+      "file": "lib/features/auth/presentation/sign_in/widgets/sign_in_form.dart",
+      "replace": [
+        {
+          "from": "            SignInSubmitButton(onPressed: _submit),",
+          "to": "            SignInSubmitButton(onPressed: _submit),\n            const SignInGoogleButton(),"
+        }
+      ],
+      "imports": [
+        "package:{{package}}/features/auth/presentation/sign_in/widgets/sign_in_google_button.dart"
+      ]
+    },
+    {
+      "file": "test/features/auth/presentation/sign_in/cubit/sign_in_cubit_test.dart",
+      "replace": [
+        {
+          "from": "class MockSignInUseCase extends Mock implements SignInUseCase {}",
+          "to": "class MockSignInUseCase extends Mock implements SignInUseCase {}\n\nclass MockSignInWithGoogleUseCase extends Mock\n    implements SignInWithGoogleUseCase {}"
+        },
+        {
+          "from": "  SignInCubit build() => SignInCubit(signIn: signIn);",
+          "to": "  SignInCubit build() => SignInCubit(\n    signIn: signIn,\n    signInWithGoogle: MockSignInWithGoogleUseCase(),\n  );"
+        }
+      ],
+      "imports": [
+        "package:{{package}}/features/auth/domain/usecases/sign_in_with_google_use_case.dart"
+      ]
+    }
+  ],
+  "env": {
+    "GOOGLE_SERVER_CLIENT_ID": ""
+  },
+  "arb": {
+    "en": {
+      "signInWithGoogle": "Continue with Google"
+    },
+    "ar": {
+      "signInWithGoogle": "المتابعة باستخدام Google"
+    }
+  },
+  "manualSteps": [
+    "Google Cloud console > APIs & Services > Credentials: create OAuth clients of type Web application (backend), Android (applicationId + SHA-1 of the debug and release keys) and iOS (bundle id).",
+    "Put the Web client id in GOOGLE_SERVER_CLIENT_ID in env/dev.json and env/prod.json.",
+    "iOS Info.plist: GIDClientID = the iOS client id, and a CFBundleURLTypes entry with the reversed client id (com.googleusercontent.apps...).",
+    "Backend: POST /auth/google verifies the ID token (audience = the Web client id) and returns accessToken + refreshToken; set the path in google_auth_remote_data_source.dart.",
+    "App Store guideline 4.8: an iOS app with Google sign-in must also offer Sign in with Apple (see /add-google-sign-in)."
+  ]
+}

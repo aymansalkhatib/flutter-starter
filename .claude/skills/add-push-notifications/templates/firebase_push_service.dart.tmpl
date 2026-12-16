@@ -1,0 +1,153 @@
+import 'dart:async';
+
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:{{package}}/core/logging/app_logger.dart';
+import 'package:{{package}}/core/push/push_message.dart';
+import 'package:{{package}}/core/push/push_service.dart';
+
+/// Runs in its own isolate when a message arrives in the background: no app
+/// state is available. Messages with a `notification` block are displayed
+/// by the system; do data-only work here.
+@pragma('vm:entry-point')
+Future<void> firebaseBackgroundMessageHandler(RemoteMessage message) async {
+  await Firebase.initializeApp();
+}
+
+/// [PushService] on Firebase Cloud Messaging, registered by Firebase
+/// Installation ID (enabled in AndroidManifest.xml and Info.plist). Foreground
+/// messages are shown with flutter_local_notifications on Android; iOS shows
+/// them natively.
+class FirebasePushService implements PushService {
+  FirebasePushService([FlutterLocalNotificationsPlugin? notifications])
+    : _notifications = notifications ?? FlutterLocalNotificationsPlugin();
+
+  final FlutterLocalNotificationsPlugin _notifications;
+  final StreamController<PushMessage> _foreground =
+      StreamController.broadcast();
+  final StreamController<PushMessage> _opened = StreamController.broadcast();
+
+  /// Same id as `default_notification_channel_id` in AndroidManifest.xml.
+  static const AndroidNotificationChannel _channel = AndroidNotificationChannel(
+    'general',
+    'Notifications',
+    importance: Importance.high,
+  );
+
+  /// White on transparency, generated with the launcher icons.
+  static const String _smallIcon = '@drawable/ic_launcher_monochrome';
+
+  FirebaseMessaging get _messaging => FirebaseMessaging.instance;
+
+  @override
+  Future<bool> initialize() async {
+    try {
+      await Firebase.initializeApp();
+    } on Exception catch (error) {
+      AppLogger.warning(
+        'Push disabled: Firebase is not configured (${error.runtimeType}). '
+        'See /add-push-notifications.',
+      );
+      return false;
+    }
+    FirebaseMessaging.onBackgroundMessage(firebaseBackgroundMessageHandler);
+    await _notifications.initialize(
+      settings: const InitializationSettings(
+        android: AndroidInitializationSettings(_smallIcon),
+        iOS: DarwinInitializationSettings(
+          requestAlertPermission: false,
+          requestBadgePermission: false,
+          requestSoundPermission: false,
+        ),
+      ),
+      onDidReceiveNotificationResponse: (response) =>
+          _opened.add(PushMessage.fromPayload(response.payload)),
+    );
+    await _notifications
+        .resolvePlatformSpecificImplementation<
+          AndroidFlutterLocalNotificationsPlugin
+        >()
+        ?.createNotificationChannel(_channel);
+    await _messaging.setForegroundNotificationPresentationOptions(
+      alert: true,
+      badge: true,
+      sound: true,
+    );
+    FirebaseMessaging.onMessage.listen(_onForegroundMessage);
+    FirebaseMessaging.onMessageOpenedApp.listen(
+      (message) => _opened.add(_toPushMessage(message)),
+    );
+    return true;
+  }
+
+  @override
+  Future<bool> requestPermission() async {
+    final settings = await _messaging.requestPermission();
+    return switch (settings.authorizationStatus) {
+      AuthorizationStatus.authorized || AuthorizationStatus.provisional => true,
+      _ => false,
+    };
+  }
+
+  @override
+  Future<void> register() => _messaging.register();
+
+  @override
+  Future<void> unregister() => _messaging.unregister();
+
+  @override
+  Stream<String> get registrations => _messaging.onRegistered;
+
+  @override
+  Stream<String> get unregistrations => _messaging.onUnregistered;
+
+  @override
+  Stream<PushMessage> get foregroundMessages => _foreground.stream;
+
+  @override
+  Stream<PushMessage> get openedMessages => _opened.stream;
+
+  @override
+  Future<PushMessage?> takeInitialMessage() async {
+    final message = await _messaging.getInitialMessage();
+    return message == null ? null : _toPushMessage(message);
+  }
+
+  /// Closes the streams. The service lives as long as the app; tests call it.
+  Future<void> close() async {
+    await _foreground.close();
+    await _opened.close();
+  }
+
+  Future<void> _onForegroundMessage(RemoteMessage remote) async {
+    final message = _toPushMessage(remote);
+    _foreground.add(message);
+    final notification = remote.notification;
+    if (notification == null || defaultTargetPlatform != TargetPlatform.android) {
+      return;
+    }
+    await _notifications.show(
+      id: remote.messageId.hashCode,
+      title: notification.title,
+      body: notification.body,
+      payload: message.toPayload(),
+      notificationDetails: NotificationDetails(
+        android: AndroidNotificationDetails(
+          _channel.id,
+          _channel.name,
+          importance: Importance.high,
+          priority: Priority.high,
+          icon: _smallIcon,
+        ),
+      ),
+    );
+  }
+
+  static PushMessage _toPushMessage(RemoteMessage message) => PushMessage(
+    title: message.notification?.title,
+    body: message.notification?.body,
+    data: message.data.map((key, value) => MapEntry(key, '$value')),
+  );
+}

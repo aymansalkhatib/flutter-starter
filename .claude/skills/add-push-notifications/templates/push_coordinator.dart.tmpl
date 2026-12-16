@@ -1,0 +1,96 @@
+import 'dart:async';
+
+import 'package:flutter/foundation.dart';
+import 'package:go_router/go_router.dart';
+import 'package:{{package}}/app/router/app_router.dart';
+import 'package:{{package}}/core/di/service_locator.dart';
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/core/logging/app_logger.dart';
+import 'package:{{package}}/core/push/firebase_push_service.dart';
+import 'package:{{package}}/core/push/push_message.dart';
+import 'package:{{package}}/core/push/push_service.dart';
+import 'package:{{package}}/core/session/session_manager.dart';
+import 'package:{{package}}/features/notifications/domain/usecases/register_device_use_case.dart';
+
+/// Registers [PushService] and connects it to the app. Called once by
+/// `configureDependencies`, after the router and the session exist.
+Future<void> startPushNotifications() async {
+  final push = FirebasePushService();
+  sl.registerSingleton<PushService>(push);
+  await PushCoordinator(
+    push: push,
+    session: sl(),
+    router: sl(),
+    registerDevice: sl(),
+  ).start();
+}
+
+/// Keeps push notifications in step with the session and the router:
+/// - while signed in, this app instance is registered and its id sent to
+///   the backend;
+/// - when the session ends (sign-out, or a 401) it is unregistered, so the
+///   device stops receiving that user's notifications;
+/// - a tapped notification opens its `route`, if it is an in-app location.
+class PushCoordinator {
+  PushCoordinator({
+    required this._push,
+    required this._session,
+    required this._router,
+    required this._registerDevice,
+  });
+
+  final PushService _push;
+  final SessionManager _session;
+  final GoRouter _router;
+  final RegisterDeviceUseCase _registerDevice;
+
+  bool _isRegistered = false;
+  String? _sentId;
+
+  Future<void> start() async {
+    if (!await _push.initialize()) return;
+    _push.openedMessages.listen(open);
+    _push.registrations.listen((id) => unawaited(onRegistered(id)));
+    _session.addListener(() => unawaited(sync()));
+    final initial = await _push.takeInitialMessage();
+    if (initial != null) open(initial);
+    await sync();
+  }
+
+  /// Registers or unregisters this app instance according to the session.
+  @visibleForTesting
+  Future<void> sync() async {
+    try {
+      if (_session.isAuthenticated && !_isRegistered) {
+        _isRegistered = true;
+        await _push.requestPermission();
+        await _push.register();
+      } else if (!_session.isAuthenticated && _isRegistered) {
+        _isRegistered = false;
+        _sentId = null;
+        await _push.unregister();
+      }
+    } on Exception catch (error, stackTrace) {
+      AppLogger.error('Push sync failed', error: error, stackTrace: stackTrace);
+    }
+  }
+
+  /// Sends the installation id to the backend, once per id.
+  @visibleForTesting
+  Future<void> onRegistered(String installationId) async {
+    if (!_session.isAuthenticated || installationId == _sentId) return;
+    final result = await _registerDevice(
+      RegisterDeviceParams(
+        installationId: installationId,
+        platform: defaultTargetPlatform.name,
+      ),
+    );
+    if (result is Ok<void>) _sentId = installationId;
+  }
+
+  @visibleForTesting
+  void open(PushMessage message) {
+    final route = message.route;
+    if (route != null && isInternalLocation(route)) _router.go(route);
+  }
+}

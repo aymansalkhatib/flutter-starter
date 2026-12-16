@@ -1,0 +1,26 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:{{package}}/core/theme/app_spacing.dart';
+import 'package:{{package}}/core/widgets/app_max_width.dart';
+import 'package:{{package}}/features/auth/presentation/phone_sign_in/widgets/phone_sign_in_form.dart';
+import 'package:{{package}}/features/auth/presentation/phone_sign_in/widgets/phone_sign_in_header.dart';
+
+class PhoneSignInBody extends StatelessWidget {
+  const PhoneSignInBody({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return const SafeArea(
+      child: SingleChildScrollView(
+        padding: AppSpacing.screen,
+        child: AppMaxWidth(
+          maxWidth: AppMaxWidth.form,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            spacing: AppSpacing.xl,
+            children: [PhoneSignInHeader(), PhoneSignInForm()],
+          ),
+        ),
+      ),
+    );
+  }
+}

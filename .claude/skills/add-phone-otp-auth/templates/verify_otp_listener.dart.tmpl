@@ -1,0 +1,33 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:{{package}}/core/l10n/failure_message.dart';
+import 'package:{{package}}/core/l10n/l10n.dart';
+import 'package:{{package}}/core/widgets/app_snackbar.dart';
+import 'package:{{package}}/features/auth/presentation/verify_otp/cubit/verify_otp_cubit.dart';
+import 'package:{{package}}/features/auth/presentation/verify_otp/cubit/verify_otp_state.dart';
+
+/// Reports the result of "resend". A wrong code shows under the boxes
+/// (`VerifyOtpCodeField`); success needs nothing: the router moves on.
+class VerifyOtpListener extends StatelessWidget {
+  const VerifyOtpListener({required this.child, super.key});
+
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocListener<VerifyOtpCubit, VerifyOtpState>(
+      listenWhen: (previous, current) =>
+          previous.resendStatus != current.resendStatus,
+      listener: (context, state) {
+        final l10n = context.l10n;
+        final failure = state.failure;
+        if (state.resendStatus.isSuccess) {
+          AppSnackbar.showInfo(context, l10n.verifyOtpCodeSent);
+        } else if (state.resendStatus.isFailure && failure != null) {
+          AppSnackbar.showError(context, failure.message(l10n));
+        }
+      },
+      child: child,
+    );
+  }
+}

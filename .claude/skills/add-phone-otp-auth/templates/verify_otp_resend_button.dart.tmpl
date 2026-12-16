@@ -1,0 +1,39 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:{{package}}/core/l10n/l10n.dart';
+import 'package:{{package}}/core/theme/theme_context.dart';
+import 'package:{{package}}/core/widgets/app_button.dart';
+import 'package:{{package}}/features/auth/presentation/verify_otp/cubit/verify_otp_cubit.dart';
+import 'package:{{package}}/features/auth/presentation/verify_otp/cubit/verify_otp_state.dart';
+
+/// "Resend in 42 seconds", then a "Resend code" button.
+class VerifyOtpResendButton extends StatelessWidget {
+  const VerifyOtpResendButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = context.l10n;
+    return BlocBuilder<VerifyOtpCubit, VerifyOtpState>(
+      buildWhen: (previous, current) =>
+          previous.secondsUntilResend != current.secondsUntilResend ||
+          previous.resendStatus != current.resendStatus,
+      builder: (context, state) {
+        if (state.secondsUntilResend > 0) {
+          return Text(
+            l10n.verifyOtpResendIn(state.secondsUntilResend),
+            textAlign: TextAlign.center,
+            style: context.textTheme.bodyMedium?.copyWith(
+              color: context.colors.textSecondary,
+            ),
+          );
+        }
+        return AppButton(
+          label: l10n.verifyOtpResend,
+          variant: AppButtonVariant.text,
+          isLoading: state.resendStatus.isLoading,
+          onPressed: context.read<VerifyOtpCubit>().resend,
+        );
+      },
+    );
+  }
+}

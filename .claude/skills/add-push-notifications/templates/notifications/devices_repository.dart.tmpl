@@ -1,0 +1,10 @@
+import 'package:{{package}}/core/domain/result.dart';
+
+abstract interface class DevicesRepository {
+  /// Asks the backend to send the signed-in user's notifications to this
+  /// app instance ([installationId], the Firebase Installation ID).
+  Future<Result<void>> registerDevice({
+    required String installationId,
+    required String platform,
+  });
+}

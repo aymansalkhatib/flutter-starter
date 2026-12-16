@@ -1,0 +1,17 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:{{package}}/core/l10n/l10n.dart';
+import 'package:{{package}}/core/theme/theme_context.dart';
+
+class PhoneSignInHeader extends StatelessWidget {
+  const PhoneSignInHeader({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return Text(
+      context.l10n.phoneSignInSubtitle,
+      style: context.textTheme.bodyLarge?.copyWith(
+        color: context.colors.textSecondary,
+      ),
+    );
+  }
+}

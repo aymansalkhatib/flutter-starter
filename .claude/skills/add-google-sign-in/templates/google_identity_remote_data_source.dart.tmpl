@@ -1,0 +1,43 @@
+import 'package:google_sign_in/google_sign_in.dart';
+
+/// Google's own sign-in (account picker, Credential Manager on Android).
+abstract interface class GoogleIdentityRemoteDataSource {
+  /// Shows Google's account picker and returns an ID token for the backend,
+  /// or `null` when the user cancels.
+  Future<String?> requestIdToken();
+
+  /// Forgets the Google account, so the picker shows next time.
+  Future<void> signOut();
+}
+
+class GoogleIdentityRemoteDataSourceImpl
+    implements GoogleIdentityRemoteDataSource {
+  GoogleIdentityRemoteDataSourceImpl([GoogleSignIn? google])
+    : _google = google ?? GoogleSignIn.instance;
+
+  final GoogleSignIn _google;
+  Future<void>? _initialized;
+
+  /// The OAuth client of type "Web application" that the backend uses to
+  /// verify ID tokens (GOOGLE_SERVER_CLIENT_ID in env/*.json).
+  static const String _serverClientId = String.fromEnvironment(
+    'GOOGLE_SERVER_CLIENT_ID',
+  );
+
+  @override
+  Future<String?> requestIdToken() async {
+    await (_initialized ??= _google.initialize(
+      serverClientId: _serverClientId.isEmpty ? null : _serverClientId,
+    ));
+    try {
+      final account = await _google.authenticate();
+      return account.authentication.idToken;
+    } on GoogleSignInException catch (error) {
+      if (error.code == GoogleSignInExceptionCode.canceled) return null;
+      rethrow;
+    }
+  }
+
+  @override
+  Future<void> signOut() => _google.signOut();
+}

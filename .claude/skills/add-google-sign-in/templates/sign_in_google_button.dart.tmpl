@@ -1,0 +1,26 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:{{package}}/core/l10n/l10n.dart';
+import 'package:{{package}}/core/widgets/app_button.dart';
+import 'package:{{package}}/features/auth/presentation/sign_in/cubit/sign_in_cubit.dart';
+import 'package:{{package}}/features/auth/presentation/sign_in/cubit/sign_in_state.dart';
+import 'package:material_ui/material_ui.dart';
+
+/// "Continue with Google". Disabled while any sign-in runs.
+class SignInGoogleButton extends StatelessWidget {
+  const SignInGoogleButton({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return BlocSelector<SignInCubit, SignInState, bool>(
+      selector: (state) => state.status.isLoading,
+      builder: (context, isLoading) => AppButton(
+        label: context.l10n.signInWithGoogle,
+        icon: Icons.account_circle_outlined,
+        variant: AppButtonVariant.secondary,
+        onPressed: isLoading
+            ? null
+            : context.read<SignInCubit>().signInWithGoogle,
+      ),
+    );
+  }
+}

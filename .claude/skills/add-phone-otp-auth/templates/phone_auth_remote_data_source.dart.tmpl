@@ -1,0 +1,39 @@
+import 'package:{{package}}/core/network/api_client.dart';
+import 'package:{{package}}/features/auth/data/models/auth_tokens_model.dart';
+
+abstract interface class PhoneAuthRemoteDataSource {
+  Future<void> requestCode(String phone);
+
+  Future<AuthTokensModel> verifyCode({
+    required String phone,
+    required String code,
+  });
+}
+
+class PhoneAuthRemoteDataSourceImpl implements PhoneAuthRemoteDataSource {
+  const PhoneAuthRemoteDataSourceImpl(this._api);
+
+  /// Public: these calls create a session, they never send one.
+  final PublicApiClient _api;
+
+  // TODO(scaffold): the backend's OTP endpoints and body fields.
+  static const String _requestPath = '/auth/otp/request';
+  static const String _verifyPath = '/auth/otp/verify';
+
+  @override
+  Future<void> requestCode(String phone) async {
+    await _api.post<Object?>(_requestPath, body: {'phone': phone});
+  }
+
+  @override
+  Future<AuthTokensModel> verifyCode({
+    required String phone,
+    required String code,
+  }) async {
+    final json = await _api.post<Map<String, dynamic>>(
+      _verifyPath,
+      body: {'phone': phone, 'code': code},
+    );
+    return AuthTokensModel.fromJson(json);
+  }
+}

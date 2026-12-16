@@ -1,0 +1,40 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:{{package}}/core/domain/local_file.dart';
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/core/domain/transfer_progress.dart';
+import 'package:{{package}}/features/uploads/data/datasources/uploads_remote_data_source.dart';
+import 'package:{{package}}/features/uploads/data/repositories/uploads_repository_impl.dart';
+
+class MockRemote extends Mock implements UploadsRemoteDataSource {}
+
+void main() {
+  const file = LocalFile(path: '/tmp/photo.jpg', name: 'photo.jpg');
+
+  setUpAll(() => registerFallbackValue(file));
+
+  test('returns the URL and forwards progress', () async {
+    final remote = MockRemote();
+    final progress = <TransferProgress>[];
+    when(
+      () => remote.uploadImage(
+        any(),
+        onProgress: any(named: 'onProgress'),
+        cancel: any(named: 'cancel'),
+      ),
+    ).thenAnswer((invocation) async {
+      final report =
+          invocation.namedArguments[#onProgress] as ProgressListener?;
+      report?.call(const TransferProgress(5, 10));
+      report?.call(const TransferProgress(10, 10));
+      return 'https://cdn.example/photo.jpg';
+    });
+
+    final result = await UploadsRepositoryImpl(
+      remote,
+    ).uploadImage(file, onProgress: progress.add);
+
+    expect(result, const Ok('https://cdn.example/photo.jpg'));
+    expect(progress.map((p) => p.percent), [50, 100]);
+  });
+}

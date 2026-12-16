@@ -1,0 +1,28 @@
+import 'package:{{package}}/core/network/api_client.dart';
+
+abstract interface class DevicesRemoteDataSource {
+  Future<void> registerDevice({
+    required String installationId,
+    required String platform,
+  });
+}
+
+class DevicesRemoteDataSourceImpl implements DevicesRemoteDataSource {
+  const DevicesRemoteDataSourceImpl(this._api);
+
+  final ApiClient _api;
+
+  // TODO(scaffold): the backend endpoint that stores installation ids.
+  static const String _devicesPath = '/devices';
+
+  @override
+  Future<void> registerDevice({
+    required String installationId,
+    required String platform,
+  }) async {
+    await _api.post<Object?>(
+      _devicesPath,
+      body: {'installationId': installationId, 'platform': platform},
+    );
+  }
+}

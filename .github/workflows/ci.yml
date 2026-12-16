@@ -1,0 +1,41 @@
+# The same definition of done as on a laptop: generated code is current and
+# `make check` passes (format, analyzer, structure rules, tests).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      # Actions are pinned to a commit (supply-chain safety); the comment
+      # says which release it is. Update both together.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: subosito/flutter-action@65e5822761c45b7f5db6a348c78e39e77e3ff2dc # v2.24.0
+        with:
+          channel: stable
+          flutter-version: 3.47.7
+          cache: true
+
+      - name: Packages
+        run: make get
+
+      - name: Generated code is up to date
+        run: |
+          make gen
+          git diff --exit-code -- lib
+
+      - name: Check
+        run: make check

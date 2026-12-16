@@ -1,0 +1,79 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:mocktail/mocktail.dart';
+import 'package:{{package}}/app/push/push_coordinator.dart';
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/core/push/push_message.dart';
+import 'package:{{package}}/core/push/push_service.dart';
+import 'package:{{package}}/core/session/session_manager.dart';
+import 'package:{{package}}/features/notifications/domain/usecases/register_device_use_case.dart';
+
+class MockPush extends Mock implements PushService {}
+
+class MockSession extends Mock implements SessionManager {}
+
+class MockRouter extends Mock implements GoRouter {}
+
+class MockRegisterDevice extends Mock implements RegisterDeviceUseCase {}
+
+void main() {
+  late MockPush push;
+  late MockSession session;
+  late MockRouter router;
+  late MockRegisterDevice registerDevice;
+  late PushCoordinator coordinator;
+
+  setUpAll(() {
+    registerFallbackValue(
+      const RegisterDeviceParams(installationId: '', platform: ''),
+    );
+  });
+
+  setUp(() {
+    push = MockPush();
+    session = MockSession();
+    router = MockRouter();
+    registerDevice = MockRegisterDevice();
+    coordinator = PushCoordinator(
+      push: push,
+      session: session,
+      router: router,
+      registerDevice: registerDevice,
+    );
+    when(() => push.requestPermission()).thenAnswer((_) async => true);
+    when(() => push.register()).thenAnswer((_) async {});
+    when(() => push.unregister()).thenAnswer((_) async {});
+    when(() => registerDevice(any())).thenAnswer((_) async => const Ok(null));
+  });
+
+  test('registers once while signed in and sends each id once', () async {
+    when(() => session.isAuthenticated).thenReturn(true);
+
+    await coordinator.sync();
+    await coordinator.sync();
+    await coordinator.onRegistered('fid-1');
+    await coordinator.onRegistered('fid-1');
+
+    verify(() => push.register()).called(1);
+    verify(() => registerDevice(any())).called(1);
+  });
+
+  test('unregisters when the session ends', () async {
+    when(() => session.isAuthenticated).thenReturn(true);
+    await coordinator.sync();
+    when(() => session.isAuthenticated).thenReturn(false);
+
+    await coordinator.sync();
+
+    verify(() => push.unregister()).called(1);
+  });
+
+  test('opens in-app routes only', () {
+    coordinator
+      ..open(const PushMessage(data: {'route': '/settings'}))
+      ..open(const PushMessage(data: {'route': 'https://evil.example'}));
+
+    verify(() => router.go('/settings')).called(1);
+    verifyNever(() => router.go('https://evil.example'));
+  });
+}

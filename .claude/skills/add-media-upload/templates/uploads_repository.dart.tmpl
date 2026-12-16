@@ -1,0 +1,14 @@
+import 'package:{{package}}/core/domain/cancel_signal.dart';
+import 'package:{{package}}/core/domain/local_file.dart';
+import 'package:{{package}}/core/domain/result.dart';
+import 'package:{{package}}/core/domain/transfer_progress.dart';
+
+abstract interface class UploadsRepository {
+  /// Uploads [file] and returns its URL. [onProgress] follows the upload;
+  /// [cancel] stops it (the result is then `CancelledFailure`).
+  Future<Result<String>> uploadImage(
+    LocalFile file, {
+    ProgressListener? onProgress,
+    CancelSignal? cancel,
+  });
+}

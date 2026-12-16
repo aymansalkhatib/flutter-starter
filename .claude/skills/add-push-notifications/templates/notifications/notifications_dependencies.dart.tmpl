@@ -1,0 +1,21 @@
+import 'package:{{package}}/core/di/service_locator.dart';
+import 'package:{{package}}/features/notifications/data/datasources/devices_remote_data_source.dart';
+import 'package:{{package}}/features/notifications/data/repositories/devices_repository_impl.dart';
+import 'package:{{package}}/features/notifications/domain/repositories/devices_repository.dart';
+import 'package:{{package}}/features/notifications/domain/usecases/register_device_use_case.dart';
+
+/// Called once by `configureDependencies` (lib/app/di/injection.dart).
+void registerNotificationsDependencies() {
+  // Data
+  sl.registerLazySingleton<DevicesRemoteDataSource>(
+    () => DevicesRemoteDataSourceImpl(sl()),
+  );
+  sl.registerLazySingleton<DevicesRepository>(
+    () => DevicesRepositoryImpl(sl()),
+  );
+
+  // Domain
+  sl.registerLazySingleton<RegisterDeviceUseCase>(
+    () => RegisterDeviceUseCase(sl()),
+  );
+}

@@ -1,0 +1,9 @@
+{
+  "APP_ENV": "dev",
+  "API_BASE_URL": "https://dummyjson.com",
+  "DEMO_USERNAME": "emilys",
+  "DEMO_PASSWORD": "emilyspass",
+  "LOG_HTTP": "body",
+  "LOG_BLOC": "all",
+  "LOG_COLORS": true
+}
