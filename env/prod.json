@@ -1,0 +1,7 @@
+{
+  "APP_ENV": "prod",
+  "API_BASE_URL": "https://dummyjson.com",
+  "LOG_HTTP": "none",
+  "LOG_BLOC": "none",
+  "LOG_COLORS": true
+}
